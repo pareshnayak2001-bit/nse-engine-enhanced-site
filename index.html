@@ -3900,7 +3900,7 @@ function bindSize(sym) {
 }
 
 
-const APPV = 'v12.63+ · Ideal + Enhanced 20 Dec (v4)';
+const APPV = 'v12.63+ · GARP Ideal v5';
 // Kite sends you back here after a basket (…?type=basket&status=…&request_token=…): say how it went and drop the token from the address
 (() => { const q = new URLSearchParams(location.search); if (!q.has('status') && !q.has('request_token')) return;
   const ok = q.get('status') === 'success'; history.replaceState(null, '', location.pathname + location.hash);
@@ -5086,29 +5086,30 @@ function renderIdeal() {
         </td>
         <td class="num"><b>${px ? px.toFixed(2) : '–'}</b>${lp ? '<small class="up" style="display:block">LIVE</small>' : ''}</td>
         <td class="num"><b>${s['weight_%'].toFixed(1)}%</b><small class="mute" style="display:block">${fmtInr(alloc)} · ${qty} sh</small></td>
-        <td class="num"><b class="dn">${s.exit_px ? '₹' + s.exit_px.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '–'}</b><small class="mute" style="display:block">${dist != null ? dist.toFixed(1) + '%' : '–'} (${fmtInr(riskRs)})</small></td>
+        <td class="num" title="${esc(s.exit_type || '')}"><b class="dn">${s.exit_px ? '₹' + s.exit_px.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '–'}</b><small class="mute" style="display:block">${dist != null ? dist.toFixed(1) + '%' : '–'} (${fmtInr(riskRs)})${s.exit_type && s.exit_type.includes('Tight-base') ? ' · tight' : ''}</small></td>
         <td class="num"><span style="display:inline-block;padding:2px 6px;border-radius:6px;font-size:11px;font-weight:700;background:${qCol};color:#fff">${s.qscore || '–'}</span></td>
         <td class="num" style="font-weight:700;color:var(--up)">${s.rs || '–'}</td>
         <td class="num hide-s">${s.roce != null ? s.roce.toFixed(1) + '%' : '–'}</td>
         <td class="num hide-s">${s.eps_g != null ? (s.eps_g >= 0 ? '+' : '') + s.eps_g.toFixed(0) + '%' : '–'}</td>
         <td class="num hide-s">${s.cfo_np != null ? s.cfo_np.toFixed(2) + '×' : '–'}</td>
-        <td class="num hide-s">${s.de != null ? s.de.toFixed(2) : '–'}</td>
-        <td class="num hide-s">${s.pe != null ? s.pe.toFixed(1) : '–'}</td>
+        <td class="num hide-s">${s.pe != null ? s.pe.toFixed(1) : '–'}${s.peg != null ? `<small class="mute" style="display:block">PEG ${s.peg.toFixed(2)}</small>` : ''}</td>
+        <td class="num hide-s" style="font-weight:700">${s.score_ideal != null ? s.score_ideal.toFixed(2) : '–'}</td>
       </tr>`;
     }).join('');
 
-    const bk = D0.backup || {};
+    const bks = (D0.backups && D0.backups.length) ? D0.backups : (D0.backup && D0.backup.sym ? [D0.backup] : []);
+    const mdl = D0.model || {};
     const tableCard = `<div class="card" style="margin-bottom:14px">
-      <h3>Ideal 12-Stock Portfolio — Buy, Size &amp; Exit Levels <span class="r mute">zero ASM · max 2/sector</span></h3>
+      <h3>Ideal 12-Stock Portfolio — Data-Driven 5-Factor Model <span class="r mute">${mdl.eligible_count ? `${mdl.eligible_count} eligible / ${mdl.universe_count} total · ` : ''}zero ASM · max 2/sector</span></h3>
       <div class="chips" style="margin-bottom:10px">
-        ${[['all', `All (${stocks.length})`], ['keep', 'Keep Core (5)'], ['upgrade', 'Upgrades (7)']].map(([k, l]) => `<button class="chip ${idealFilter === k ? 'on' : ''}" data-ifilt="${k}">${l}</button>`).join('')}
+        ${[['all', `All (${stocks.length})`], ['keep', `Keep Core (${stocks.filter(s => s.role === 'KEEP').length})`], ['upgrade', `Upgrades (${stocks.filter(s => s.role === 'UPGRADE').length})`]].map(([k, l]) => `<button class="chip ${idealFilter === k ? 'on' : ''}" data-ifilt="${k}">${l}</button>`).join('')}
       </div>
       <div class="wrap"><table>
-        <thead><tr><th>#</th><th style="text-align:left">Stock</th><th>Price</th><th>Target Wt / Qty</th><th>Exit Stop</th><th>Qual</th><th>RS</th><th class="hide-s">ROCE</th><th class="hide-s">EPS YoY</th><th class="hide-s">CFO/NP</th><th class="hide-s">D/E</th><th class="hide-s">PE</th></tr></thead>
+        <thead><tr><th>#</th><th style="text-align:left">Stock</th><th>Price</th><th>Target Wt / Qty</th><th>Exit Stop</th><th>Qual</th><th>RS</th><th class="hide-s">ROCE</th><th class="hide-s">EPS YoY</th><th class="hide-s">CFO/NP</th><th class="hide-s">PE / PEG</th><th class="hide-s">Score</th></tr></thead>
         <tbody>${tableRows}</tbody>
       </table></div>
-      ${bk.sym ? `<div class="hint" style="margin-top:8px"><b>Auto backup:</b> ${esc(bk.sym)} (₹${bk.close}, Q ${bk.qscore}, RS ${bk.rs}, Exit ₹${bk.exit_px} / ${bk['risk_%']}%) — ${esc(bk.note)}.</div>` : ''}
-      <div class="hint" style="margin-top:4px"><b>KEEP</b> stocks show exact weekly SuperTrend(10,3) exits from your engine state. <b>UPGRADE</b> stocks show an initial −17% protective hard stop until you replace it with TradingView / NSE weekly SuperTrend(10,3) on Friday closes.</div>
+      ${bks.length ? `<div class="hint" style="margin-top:8px"><b>Auto backups:</b> ${bks.map(b => `${esc(b.sym)} (₹${b.close}, Q ${b.qscore}, RS ${b.rs}, PE ${b.pe}, score ${b.score_ideal != null ? b.score_ideal.toFixed(2) : '–'})`).join(' · ')}</div>` : ''}
+      <div class="hint" style="margin-top:4px"><b>5-Factor Weights (zero hardcoded picks):</b> Quality &amp; Cash Conversion 30% · Momentum &amp; Tight-Base Health 25% · Growth &amp; Acceleration 20% · Valuation Discipline (PE/PEG) 15% · Confirmation (200D slope, Strong 8/8, BUY verdict, Re-rating) 10%. Healthy pullbacks (0% to −10%) are <b>not</b> penalized.</div>
     </div>`;
 
     const gridBottom = `<div class="grid">
