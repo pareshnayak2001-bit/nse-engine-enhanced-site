@@ -1,0 +1,275 @@
+# NSE Calm Trend Momentum engine — all settings in one place.
+rule:
+  name: calm_trend_momentum      # NSE risk-adjusted 6m/12m momentum, uptrend, wildest 10% dropped
+  piotroski_min: 0               # 0 = off (proof run: no clear win). 6 = require F-score >= 6 where fundamentals exist
+  top_n: 20                      # stocks held
+  keep_rank: 40                  # a holding stays while it ranks within this
+  min_turnover_cr: 10            # 20-day median traded value, Rs crore
+  min_price: 50
+  max_vol_quantile: 0.90         # drop stocks above this 1-year volatility quantile
+  near_high: 0.75                # price >= 75% of 52-week high
+  regime: nifty200_half          # NIFTY 50 below its 200-DMA -> hold only 50% in stocks
+portfolio:
+  capital: 1000000               # paper capital, Rs
+  cost_per_side: 0.003           # brokerage + STT + stamp + slippage per buy and per sell
+data:
+  history_days: 600              # calendar days of prices kept/used (12-month + 200-day numbers need ~400)
+  dir: data                      # relative to this folder
+  screener_top_k: 80             # refresh fundamentals for the top-K momentum stocks weekly
+  screener_gap_seconds: 8        # polite gap between Screener page requests
+outputs:
+  telegram: auto                 # auto = on when the bot's token + chat id are set; or true/false. News bot: TELEGRAM_NEWS_BOT_TOKEN/_CHAT_ID (falls back to the main bot)
+  whatsapp: off                  # copy to own WhatsApp via free CallMeBot (secrets WHATSAPP_PHONE + CALLMEBOT_KEY): key = portfolio alerts + news digest, all, off
+  sheet: auto                    # auto = on when env GOOGLE_SA_JSON (key file path) and SHEET_ID are set; or true/false
+  sheet_tab: "🚀 MOMENTUM 20"     # the tab the Google Sheet reserves for this engine
+  extra_sheet_ids:               # the 🚀 portfolio tabs are also copied (daily) into these sheets; nothing else there is touched
+    - 1DvvpEfkcD3eZ4auhIsdhRqiFcD2_wdgJXFnXk8K5ljw   # sheet 2: NIFTY ML PRO_13
+    - 1-6nFFNL4SI3A9lkqSQiO_U8I1ki5UjOcTtgMTYyqJPk   # sheet 1: NIFTY ML PRO_12 (original v10 sheet)
+portfolios:                      # each runs as its own paper portfolio with its own Sheet tab and files
+  - id: main
+    name: Calm Trend Momentum (all stocks >= Rs 10 Cr/day)
+    min_turnover_cr: 10
+    sheet_tab: "🚀 MOMENTUM 20"
+  - id: mid
+    name: Calm Trend Momentum - MID caps (size rank 101-250)
+    min_turnover_cr: 5
+    size_rank: [101, 250]
+    sheet_tab: "🚀 MID 20"
+  - id: midsmall
+    name: Calm Trend Momentum - MID + SMALL caps (size rank 101-500)
+    min_turnover_cr: 5
+    size_rank: [101, 500]
+    sheet_tab: "🚀 MID+SMALL 20"
+  - id: q10                      # quality10 backtest variant E (2015-now, after tax: 21.5% CAGR, max DD -25%; 17-19% on other rebalance days)
+    name: Quality 10 - Calm Trend MID + SMALL (size rank 101-500), 60% momentum + 40% quality rank, top 10
+    min_turnover_cr: 10
+    size_rank: [101, 500]
+    size_rank_floor_cr: 1        # size rank taken among stocks >= Rs 1 Cr/day (as in the backtest), then the Rs 10 Cr floor
+    top_n: 10
+    keep_rank: 20
+    rank: blend_quality
+    quality_weight: 0.4          # quality = mean percentile of ROCE (ROE for financials), low D/E, 3y profit CAGR, 3y sales CAGR
+    fundamentals_top_k: 120      # fetch missing/stale (> 90 days) Screener pages for the top-120 momentum names
+    seed_signal: '2026-11-25'    # paper start: the 25 Nov signal, filled at the next close
+    sheet_tab: "🚀 QUALITY 10"
+  - id: q30                      # 15 Dec 2026 (PARESH): QUALITY 10 rules extended to 30 stocks; paper only (Rs 10 lakh paper), not backtested at 30
+    name: Quality 30 - Calm Trend MID + SMALL (size rank 101-500), 60% momentum + 40% quality rank, top 30
+    min_turnover_cr: 10
+    size_rank: [101, 500]
+    size_rank_floor_cr: 1
+    top_n: 30
+    keep_rank: 60                # same 2x buffer as QUALITY 10 (top 10, keep while top 20)
+    rank: blend_quality
+    quality_weight: 0.4
+    fundamentals_top_k: 120
+    seed_signal: '2026-12-14'    # 15 Dec 2026 (PARESH: "run as per 14 dec close"): list from the 14 Dec data, bought at the 14 Dec close
+    seed_fill_same_day: true
+    sheet_tab: "🚀 QUALITY 30"
+  - id: mid10                    # PARESH's live candidate (28 Nov 2026): mid caps only, 10 stocks, 20% trailing stop, breadth market rule
+    name: MID 10 - Calm Trend MID caps (size rank 101-250), top 10, weekly SuperTrend exit
+    final: true                  # 7 Dec 2026 PARESH: "tag as final" - part of the decided real-money system (50% MID 10 / 50% GROWTH 10)
+    min_turnover_cr: 5
+    size_rank: [101, 250]
+    top_n: 10
+    keep_rank: 20
+    exit: supertrend_weekly      # 29 Nov 2026 (PARESH chose; replaces the 20% trailing stop): sell when weekly SuperTrend(10,3) is down at a week's close (25.8%/yr vs 24.2%, same -29.6% worst fall); cash waits for the next rebalance
+    regime: breadth200_twostep   # 29 Nov 2026 (PARESH chose): under 40% of the 500 most-traded stocks above their 200-DMA -> 50% stocks, under 25% -> 0%
+    gold: GOLDBEES               # the part not in stocks is held in this gold ETF instead of cash
+    promoter_filter:             # 29 Nov 2026 (PARESH chose): skip NEW buys whose promoter holding fell >= 1 pt last quarter or whose promoters net sold >= 1% in 90 days
+      holding_drop: 1
+      net_sold: 1
+    crash_rule: {fall: 0.07, days: 5, out_days: 20}   # 17 Dec 2026 (PARESH chose): NIFTY 50 -7% in 5 days -> all in gold for 20 sessions (backtest/r17_long.py, combo17_bt.py)
+    regime_daily: true           # re-rank on the day the market rule flips (not only on the 1st)
+    ipo_min_days: 126            # 29 Nov 2026 (PARESH pre-approved): new listings can enter after ~6 months of trading (backtest/ipo_bt.py)
+    # 30 Nov 2026 (PARESH chose): restarted so the first list uses the IPO + promoter rules; the 1 Dec signal (fresh, no holdings) fills at the 2 Dec close, same as the real-money buys
+    rebalance_band: 0.25         # 4 Dec 2026 (PARESH chose; backtest/improve_bt.py): a holding kept on the list is only trimmed/topped up when > 25% away from its equal share
+    tax_hold_days: 60            # 17 Dec 2026 (backtest/pro_bt.py): rank exits within 60 days of 12 months wait for long-term tax (30.3 vs 30.0%/yr, both halves)
+    sheet_tab: "🚀 MID 10"
+  - id: mid10b                   # 4 Dec 2026 (PARESH chose): second half of MID 10, same rule, rebalanced on trading day 11 (two halves: 26.6%/yr, worst fall -26.9% vs 25.9%/-32.5%)
+    name: MID 10 B - second half of MID 10 (same rule, rebalanced on trading day 11)
+    final: true                  # 7 Dec 2026 PARESH: "tag as final" - part of the decided real-money system (50% MID 10 / 50% GROWTH 10)
+    min_turnover_cr: 5
+    size_rank: [101, 250]
+    top_n: 10
+    keep_rank: 20
+    exit: supertrend_weekly
+    regime: breadth200_twostep
+    gold: GOLDBEES
+    promoter_filter:
+      holding_drop: 1
+      net_sold: 1
+    crash_rule: {fall: 0.07, days: 5, out_days: 20}   # 17 Dec 2026 (PARESH chose): NIFTY 50 -7% in 5 days -> all in gold for 20 sessions (backtest/r17_long.py, combo17_bt.py)
+    regime_daily: true
+    ipo_min_days: 126
+    rebalance_day: 11            # k-th trading day of the month (first list 15 Dec 2026, filled at the 16 Dec close)
+    rebalance_band: 0.25
+    tax_hold_days: 60            # 17 Dec 2026 (backtest/pro_bt.py): see mid10
+    sheet_tab: "🚀 MID 10 B"
+  - id: growth10                 # 6 Dec 2026 (PARESH: "Growth version mid 10 and mid 20"; paper only, live MID 10 unchanged). backtest/growth_bt.py:
+    name: GROWTH 10 - mid + small caps (size rank 101-500), top 50 by momentum, strong growers first (EPS +50%, sales +30%), top 10
+    final: true                  # 7 Dec 2026 PARESH: "tag as final" - part of the decided real-money system (50% MID 10 / 50% GROWTH 10)
+    min_turnover_cr: 5           # 2018-now 32.7%/yr vs MID 10 28.8% (worst fall -28.7% vs -26.7%); weaker in 2018-20 on the survivorship-safe test
+    size_rank: [101, 500]
+    top_n: 10
+    keep_rank: 20
+    rank: growth_first
+    growth_pool: 50
+    growth_eps: 0.5
+    growth_sales: 0.3
+    growth_check_quarters: true  # 6 Dec 2026 (PARESH): latest 4 quarters' TTM EPS must also be up (Screener results table)
+    promoter_filter:             # same protections as live MID 10
+      holding_drop: 1
+      net_sold: 1
+      # ai_review (Gemini override of a promoter skip, 6 Dec 2026) switched OFF 17 Dec 2026 (PARESH): it can't be backtested; the plain tested rule stands
+    cfo_filter: true             # 17 Dec 2026 (PARESH chose; backtest/r17_fund.py): don't BUY a stock whose latest annual operating cash flow is negative (38.2%/yr vs 36.1, both halves)
+    data_guard:                  # 17 Dec 2026 (PARESH): hold the rebalance + Telegram alert when Screener growth data (> 40% of the top 50) or the NSE promoter check is missing
+      max_missing: 0.4
+      retry_days: 3
+    exit: supertrend_weekly
+    regime: breadth200_twostep
+    gold: GOLDBEES
+    crash_rule: {fall: 0.07, days: 5, out_days: 20}   # 17 Dec 2026 (PARESH chose): NIFTY 50 -7% in 5 days -> all in gold for 20 sessions (backtest/r17_long.py, combo17_bt.py)
+    regime_daily: true
+    ipo_min_days: 126
+    rebalance_band: 0.25
+    tax_hold_days: 60            # 17 Dec 2026 (backtest/pro_bt.py): see mid10
+    results_gap_exit: 0.05       # sell on a 5%+ one-day fall within 3 trading days of a results filing (protection test: 33.6%/yr vs 32.5%, both halves better, worst fall -28.0% vs -28.9%)
+    seed_signal: '2026-12-04'    # paper start: the 4 Dec signal, filled at the 7 Dec close
+    sheet_tab: "🌱 GROWTH 10"
+  - id: growth20
+    name: GROWTH 20 - same as GROWTH 10 with 20 stocks (keep while in the top 40)
+    min_turnover_cr: 5
+    size_rank: [101, 500]
+    top_n: 20
+    keep_rank: 40
+    rank: growth_first
+    growth_pool: 50
+    growth_eps: 0.5
+    growth_sales: 0.3
+    growth_check_quarters: true  # 6 Dec 2026 (PARESH): latest 4 quarters' TTM EPS must also be up (Screener results table)
+    promoter_filter:             # same protections as live MID 10
+      holding_drop: 1
+      net_sold: 1
+      # ai_review (Gemini override of a promoter skip, 6 Dec 2026) switched OFF 17 Dec 2026 (PARESH): it can't be backtested; the plain tested rule stands
+    data_guard:                  # 17 Dec 2026 (PARESH): hold the rebalance + Telegram alert when Screener growth data (> 40% of the top 50) or the NSE promoter check is missing
+      max_missing: 0.4
+      retry_days: 3
+    exit: supertrend_weekly
+    regime: breadth200_twostep
+    gold: GOLDBEES
+    regime_daily: true
+    ipo_min_days: 126
+    rebalance_band: 0.25
+    results_gap_exit: 0.05
+    seed_signal: '2026-12-04'
+    sheet_tab: "🌱 GROWTH 20"
+  - id: growth30                 # 15 Dec 2026 (PARESH): GROWTH 10/20 rules extended to 30 stocks; paper only (Rs 10 lakh paper)
+    name: GROWTH 30 - same as GROWTH 10 with 30 stocks (keep while in the top 60)
+    min_turnover_cr: 5
+    size_rank: [101, 500]
+    top_n: 30
+    keep_rank: 60
+    rank: growth_first
+    growth_pool: 50
+    growth_eps: 0.5
+    growth_sales: 0.3
+    growth_check_quarters: true  # 6 Dec 2026 (PARESH): latest 4 quarters' TTM EPS must also be up (Screener results table)
+    promoter_filter:             # same protections as live MID 10
+      holding_drop: 1
+      net_sold: 1
+      # ai_review (Gemini override of a promoter skip, 6 Dec 2026) switched OFF 17 Dec 2026 (PARESH): it can't be backtested; the plain tested rule stands
+    data_guard:                  # 17 Dec 2026 (PARESH): hold the rebalance + Telegram alert when Screener growth data (> 40% of the top 50) or the NSE promoter check is missing
+      max_missing: 0.4
+      retry_days: 3
+    exit: supertrend_weekly
+    regime: breadth200_twostep
+    gold: GOLDBEES
+    regime_daily: true
+    ipo_min_days: 126
+    rebalance_band: 0.25
+    results_gap_exit: 0.05
+    seed_signal: '2026-12-14'    # 15 Dec 2026 (PARESH: "run as per 14 dec close"): list from the 14 Dec data, bought at the 14 Dec close
+    seed_fill_same_day: true
+    sheet_tab: "🌱 GROWTH 30"
+  - id: new10                    # 17 Dec 2026 (PARESH: "NSE Ltd gave me 45%... test it and get it in our final list"): PAPER ONLY. backtest/newlist_bt.py: alone 20.7%/yr (worst fall -22%) but a 10-15% slice next to the 50/50 core lowered returns in both halves (27.4-27.7 vs 28.3%/yr) -> no real money
+    name: NEW LISTINGS 10 - only stocks listed 1-12 months ago, all sizes, top 10 by return since listing / risk, weekly SuperTrend exit
+    rank: new_listings
+    include_bse: true            # 18 Dec 2026 (PARESH chose): young BSE-only listings (NSE Ltd) too, from BSE prices; exits from weekly closes (no BSE high/low)
+    min_age: 21                  # trading days since listing (skip the first month's listing swings)
+    min_turnover_cr: 10
+    top_n: 10
+    keep_rank: 20
+    promoter_filter:             # same protections as live MID 10
+      holding_drop: 1
+      net_sold: 1
+    exit: supertrend_weekly
+    regime: breadth200_twostep
+    gold: GOLDBEES
+    regime_daily: true
+    seed_signal: '2026-12-17'    # first list from the 17 Dec close, bought at that close
+    seed_fill_same_day: true
+    sheet_tab: "🆕 NEW LISTINGS 10"
+prices:                          # separate Google Sheet with 300 days of NSE closes for the Sheet's Apps Script
+  sheet_id: 17anK7IWM34QHgNxDmHqE4Cec6VqxOu2_f5fAG4kggMY
+  days: 300
+  top: 1000
+sheet_history:                   # NSE Close/High/Low/Volume written into the main sheet's history columns
+  manual_backup_confirmed: '2026-11-25 owner copied NIFTY ML PRO; old sheet 1Dvvp…ljw kept as backup'
+smart_money:                     # smart_money.py: names matched (case-insensitive regex) in NSE shareholding filings, SAST and deals
+  investors:
+    Ashish Kacholia: 'KACHOLIA|BENGAL FINANCE (AND|&) INVESTMENT'
+    Vijay Kedia: 'VIJAY KISHANLAL KEDIA|VIJAY KEDIA|KEDIA SECURITIES|KEDIA CAPITAL'
+    Dolly Khanna: 'DOLLY KHANNA|RAJIV KHANNA'
+    Mukul Agrawal: 'MUKUL MAHAVIR AGRAWAL|MUKUL AGRAWAL|PARAM CAPITAL'
+    Radhakishan Damani: 'RADHAKISHAN (SHIVKISHAN )?DAMANI|GOPIKISHAN (SHIVKISHAN )?DAMANI|DERIVE TRADING|BRIGHT STAR INVESTMENTS'
+    Ramesh Damani: 'RAMESH (SHRICHAND )?DAMANI'
+    Rekha Jhunjhunwala: 'JHUNJHUNWALA|RARE ENTERPRISES'
+    Sunil Singhania: 'ABAKKUS|SUNIL SINGHANIA'
+    Madhusudan Kela: 'MADHUSUDAN (MURLIDHAR )?KELA|MADHURI MADHUSUDAN KELA|SINGULARITY (EQUITY|HOLDINGS|LARGE)'
+    Ashish Dhawan: 'ASHISH (RAMESHCHANDRA )?DHAWAN'
+    Porinju Veliyath: 'PORINJU|EQUITY INTELLIGENCE INDIA'
+    Akash Bhanshali: 'AKASH (PRAKASH )?BHANSHALI'
+    Anil Kumar Goel: 'ANIL KUMAR GOEL'
+    Nemish Shah: 'NEMISH (SHANTILAL |S\.? )?SHAH|ENAM (INVESTMENT|SECURITIES|HOLDINGS)'
+    Mohnish Pabrai: 'PABRAI|DALAL STREET,? LLC'
+    Satpal Khattar: 'SATPAL KHATTAR|KHATTAR HOLDINGS'
+    Vikas Khemani: 'CARNELIAN'
+    Sanjay Dangi: 'SANJAY (KUMAR )?DANGI|AVANTIS'
+  foreign:                       # big foreign holders (shown with 🌍); same >1% filings, SAST and deals
+    MIT endowment: 'MASSACHUSETTS INSTITUTE'
+    Norway oil fund: 'GOVERNMENT PENSION FUND GLOBAL|NORGES BANK'
+    Singapore GIC: 'GOVERNMENT OF SINGAPORE|MONETARY AUTHORITY OF SINGAPORE'
+    Temasek: 'TEMASEK|MACRITCHIE INVESTMENTS|KAMBALA INVESTMENTS'
+    Abu Dhabi Investment Authority: 'ABU DHABI INVESTMENT AUTHORITY'
+    Kuwait Investment Authority: 'KUWAIT INVESTMENT AUTHORITY'
+    Capital Group: 'SMALL ?CAP WORLD FUND|NEW WORLD FUND|AMERICAN FUNDS|CAPITAL GROUP|EUROPACIFIC GROWTH|NEW PERSPECTIVE FUND'
+    Vanguard: 'VANGUARD'
+    BlackRock / iShares: 'BLACKROCK|ISHARES'
+    Fidelity: 'FIDELITY'
+    T. Rowe Price: 'T\.? ?ROWE PRICE'
+    Goldman Sachs funds: 'GOLDMAN SACHS (FUNDS|INDIA)'
+    Morgan Stanley: 'MORGAN STANLEY'
+    Societe Generale: 'SOCIETE GENERALE'
+    Nomura: 'NOMURA'
+    Nalanda Capital: 'NALANDA INDIA'
+    Amansa Capital: 'AMANSA'
+    Malabar Investments: 'MALABAR INDIA'
+    Acacia Partners: 'ACACIA (PARTNERS|INSTITUTIONAL|CONSERVATION|BANYAN)'
+    Jupiter India: 'JUPITER (INDIA|SOUTH ASIA)'
+    Matthews: 'MATTHEWS'
+    IFC (World Bank): 'INTERNATIONAL FINANCE CORPORATION'
+    GQG Partners: 'GQG PARTNERS'   # 9 Dec 2026: sold Rs 10,153 Cr of Adani Power in one day (deals_alert.py)
+  no_deal_alerts: 'MORGAN STANLEY|SOCIETE GENERALE|NOMURA|GOLDMAN SACHS'   # these trade daily as brokers / market makers: their deals stay in the sheet only
+deals_alert:                     # 🐋 deals_alert.py: big bulk/block deals of the day -> NEWS Telegram bot + evening email table (info only)
+  min_cr: 100                    # list a stock when one side adds up to Rs 100 Cr or more
+  named_cr: 5                    # ... or a tracked investor / foreign fund / Indian MF dealt Rs 5 Cr or more
+  mine_cr: 1                     # ... or any deal of Rs 1 Cr+ in a MID 10 / GROWTH 10 stock
+wealth:                          # 💰 whole-wealth plan (wealth.py): alerts only, never trades, MID 10 rules untouched
+  targets: {mid10: 40, funds: 35, us: 10, gold: 15}   # % of all long-term money (PARESH 5 Dec 2026; backtest/wealth_bt.py)
+  band: 5                        # act only when a part is more than 5 points from its target (checked every March)
+  mid10_cap: 45                  # MID 10 never above 45% of the total
+  crash_drawdown: 20             # gold crash rule: NIFTY 50 month-end close 20%+ below its high -> half the gold into equity
+  transition_until: '2028-03-31' # build-up phase: fix gaps with new money, don't sell funds
+  input_tab: "💰 WEALTH INPUT"     # PARESH types values here; the engine only reads it
+  plan_tab: "💰 WEALTH PLAN"
+  email: true                    # daily email section (PARESH approved the preview 5 Dec 2026)

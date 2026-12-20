@@ -3900,7 +3900,7 @@ function bindSize(sym) {
 }
 
 
-const APPV = 'v12.63+ · GARP Ideal v5';
+const APPV = 'v12.63+ · Auto GARP v6';
 // Kite sends you back here after a basket (…?type=basket&status=…&request_token=…): say how it went and drop the token from the address
 (() => { const q = new URLSearchParams(location.search); if (!q.has('status') && !q.has('request_token')) return;
   const ok = q.get('status') === 'success'; history.replaceState(null, '', location.pathname + location.hash);
@@ -4969,23 +4969,26 @@ function diaryNag() {   // once a day: remind about due reviews
 const diaryTodayHtml = () => { const due = diaryDue(); return due.length ? `<div class="card c12" data-godiary="1" style="cursor:pointer;border-color:var(--warn);padding:10px 16px"><b class="warn">📓 ${due.length} diary note${due.length > 1 ? 's' : ''} to review</b> <span class="mute">${due.slice(0, 6).map(e => esc(e.sym)).join(' · ')} → open</span></div>` : ''; };
 
 // ───── 🎯 Ideal De-Overlapped Portfolio & Hedge Blueprint (works with zero tokens) ─────
-let IDEAL_DATA = null, IDEAL_ERR = '', IDEAL_LOADING = false;
+let IDEAL_DATA = null, IDEAL_ERR = '', IDEAL_LOADING = false, IDEAL_AT = 0;
 let idealCap = Number(LS.get('idealCap', 1000000)) || 1000000;
 let idealWealth = Number(LS.get('idealWealth', 2500000)) || 2500000;
 let idealFilter = LS.get('idealFilter', 'all');
 async function loadIdealPortfolio(force = false) {
-  if (IDEAL_DATA && !force) return;
+  const stale = !IDEAL_AT || (Date.now() - IDEAL_AT > 15 * 60e3);
+  if (IDEAL_DATA && !force && !stale) return;
   if (IDEAL_LOADING) return;
-  if (IDEAL_ERR && !force) return;
+  if (IDEAL_ERR && !force && !stale) return;
   IDEAL_LOADING = true;
   if (force) IDEAL_ERR = '';
   try {
-    const r = await fetch('./ideal_portfolio.json', { cache: 'no-store' });
+    const r = await fetch('./ideal_portfolio.json?t=' + Math.floor(Date.now() / 60e3), { cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     IDEAL_DATA = await r.json();
+    IDEAL_AT = Date.now();
     IDEAL_ERR = '';
   } catch (e) {
     IDEAL_ERR = String(e.message || e);
+    IDEAL_AT = Date.now();
   } finally {
     IDEAL_LOADING = false;
   }
@@ -5030,7 +5033,9 @@ function renderIdeal() {
     const hdr = `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px">
       <span style="font-weight:750;font-size:16px">🎯 ${esc(D0.title || 'Ideal Portfolio')}</span>
       <span class="pill p-hold">as of ${esc(D0.as_of || '')}</span>
+      <span class="mute" style="font-size:11.5px">Auto-updates Mon–Fri 21:47 IST</span>
       <span class="grow"></span>
+      <button class="btn" id="idealRefresh" style="padding:6px 10px;font-size:12px">⟳ Refresh</button>
       <button class="btn" id="idealGoEnh" style="padding:6px 10px;font-size:12px">✨ Enhanced Analytics</button>
       <a class="btn" href="./ideal_portfolio.json" target="_blank" rel="noopener" style="text-decoration:none;padding:6px 10px;font-size:12px">JSON ↗</a>
     </div>`;
@@ -5136,6 +5141,7 @@ function renderIdeal() {
     <p class="hint" style="margin-top:12px">${esc(D0.disclaimer || '')}</p>`;
 
     el.innerHTML = hdr + mktBar + kpis + sizer + tableCard + gridBottom;
+    const rRef = $('idealRefresh'); if (rRef) rRef.onclick = () => { toast('Refreshing ideal portfolio…'); loadIdealPortfolio(true); };
     const gEnh = $('idealGoEnh'); if (gEnh) gEnh.onclick = () => { view = 'enhanced'; LS.set('view3', view); render(); window.scrollTo(0, 0); };
     const capIn = $('idealCapIn'); if (capIn) capIn.onchange = () => { idealCap = Math.max(10000, Number(capIn.value) || 1000000); LS.set('idealCap', idealCap); renderIdeal(); };
     const wIn = $('idealWIn'); if (wIn) wIn.onchange = () => { idealWealth = Math.max(10000, Number(wIn.value) || 2500000); LS.set('idealWealth', idealWealth); renderIdeal(); };
@@ -5146,7 +5152,7 @@ function renderIdeal() {
 }
 
 // ───── ✨ Enhanced Analytics & Multi-Factor Stock Ranker (Live market+ v2.0) ─────
-let ENH_DATA = null, ENH_ERR = '', ENH_LOADING = false;
+let ENH_DATA = null, ENH_ERR = '', ENH_LOADING = false, ENH_AT = 0;
 let enhPreset = LS.get('enhPreset', 'balanced'), enhTopN = LS.get('enhTopN', 30);
 const ENH_PRESETS = {
   balanced: { label: 'Balanced (Recommended)', wMom: 0.45, wSmooth: 0.25, wFlow: 0.10, wQual: 0.20 },
@@ -5191,18 +5197,21 @@ function enhSvgChart(curves) {
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${g}${lines}</svg><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${leg}</div>`;
 }
 async function loadEnhancedAnalytics(force = false) {
-  if (ENH_DATA && !force) return;
+  const stale = !ENH_AT || (Date.now() - ENH_AT > 15 * 60e3);
+  if (ENH_DATA && !force && !stale) return;
   if (ENH_LOADING) return;
-  if (ENH_ERR && !force) return;
+  if (ENH_ERR && !force && !stale) return;
   ENH_LOADING = true;
   if (force) ENH_ERR = '';
   try {
-    const r = await fetch('./analytics.json', { cache: 'no-store' });
+    const r = await fetch('./analytics.json?t=' + Math.floor(Date.now() / 60e3), { cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     ENH_DATA = await r.json();
+    ENH_AT = Date.now();
     ENH_ERR = '';
   } catch (e) {
     ENH_ERR = String(e.message || e);
+    ENH_AT = Date.now();
   } finally {
     ENH_LOADING = false;
   }
@@ -5468,11 +5477,12 @@ async function tick() {
   if (document.visibilityState !== 'visible') return;
   if (syncOn() && Date.now() - SYNC.at > 5 * 60e3) syncNow('timer'); if (SYNC.later) SYNC.later = false;
   await loadData(false); await loadSectors(false); await loadLists(false); await loadNews(false);
+  await loadIdealPortfolio(false); await loadEnhancedAnalytics(false);
   if (inWindow()) connect(); else if (ws) { disconnect(); snapshot(); }
   render();
 }
 document.addEventListener('visibilitychange', async () => {
-  if (document.visibilityState === 'visible') { syncNow('open'); await loadData(false); if (!inWindow() || !ws) snapshot(); connect(); render(); }
+  if (document.visibilityState === 'visible') { syncNow('open'); await loadData(false); await loadIdealPortfolio(false); await loadEnhancedAnalytics(false); if (!inWindow() || !ws) snapshot(); connect(); render(); }
   else disconnect();
 });
 (async () => {
