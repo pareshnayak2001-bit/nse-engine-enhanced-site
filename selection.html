@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>NSE Engine Enhanced — Stock Selection Upgrades</title>
+<style>
+  :root { --bg:#f8fafc; --card:#fff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --accent:#0f766e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  .wrap { max-width:1040px; margin:0 auto; padding:24px 18px 48px; }
+  .topnav { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; background:#0f172a; color:#f8fafc; padding:10px 18px; border-radius:10px; margin-bottom:18px; }
+  .topnav a { color:#99f6e4; text-decoration:none; font-size:13px; font-weight:600; margin-left:14px; }
+  .topnav a:hover { text-decoration:underline; }
+  .topnav .brand { font-weight:700; font-size:14px; color:#fff; }
+  h1 { margin:0 0 6px; font-size:24px; }
+  h2 { margin:22px 0 8px; font-size:16px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+  .sub { color:var(--muted); margin:0 0 18px; font-size:13px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:14px; box-shadow:0 1px 2px rgba(15,23,42,.04); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:12px; }
+  .tag { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px; background:#ccfbf1; color:#115e59; margin-bottom:6px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:left; }
+  th { font-size:11px; text-transform:uppercase; color:var(--muted); background:#f1f5f9; }
+  code, pre { background:#f1f5f9; border-radius:6px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; }
+  code { padding:2px 5px; }
+  pre { padding:12px; overflow-x:auto; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="topnav">
+    <span class="brand">NSE Engine Enhanced v2.0</span>
+    <div>
+      <a href="./">Portfolio Report</a>
+      <a href="./selection.html">Stock Selection Upgrades</a>
+      <a href="./analytics.json">JSON Snapshot</a>
+    </div>
+  </nav>
+
+  <h1>Enhanced Stock Selection Architecture</h1>
+  <p class="sub">Standalone enhanced copy — original master repositories remain completely untouched. Paper-trading &amp; research only (not investment advice).</p>
+
+  <div class="grid">
+    <div class="card"><span class="tag">1. Momentum Quality</span><h3>Skip-Month Momentum (12m-1m &amp; 6m-1m)</h3><p>Skips the latest 21 trading sessions to reduce short-term reversal noise and avoid buying climax spikes.</p></div>
+    <div class="card"><span class="tag">2. Risk Scaling</span><h3>Downside-Volatility Scaling</h3><p>Uses annualized downside semideviation (Sortino momentum) so upside breakouts are not penalized while violent crashes are.</p></div>
+    <div class="card"><span class="tag">3. Trend Smoothness</span><h3>Frog-in-the-Pan (Information Discreteness)</h3><p>Favors steady, persistent compounding trends over jagged lottery-ticket price moves.</p></div>
+    <div class="card"><span class="tag">4. Volume Confirmation</span><h3>Institutional Accumulation Flow</h3><p>Compares traded value on up-days vs down-days over 60 sessions to confirm demand behind the trend.</p></div>
+    <div class="card"><span class="tag">5. Outlier Safety</span><h3>Winsorized &amp; Robust Z-Scores</h3><p>Prevents a single extreme outlier stock from distorting cross-sectional ranks across the rest of the universe.</p></div>
+    <div class="card"><span class="tag">6. Fundamentals</span><h3>Confidence-Shrunk Quality + Cash Conversion</h3><p>Adds CFO/Net Profit check and shrinks missing fundamentals toward a conservative prior (0.40) instead of a free neutral 0.50.</p></div>
+    <div class="card"><span class="tag">7. Portfolio Guardrails</span><h3>Liquidity Consistency, Spike &amp; Sector Caps</h3><p>Filters erratic spike-only turnover, extreme 1-day shocks, and prevents accidental crowding into one sector.</p></div>
+    <div class="card"><span class="tag">8. Validation</span><h3>Out-of-Sample Rank IC &amp; Quintile Spread</h3><p>Measures Spearman Rank IC, IC IR, t-stat, Q5-Q1 spread, monotonicity, top-N hit rate, and rank autocorrelation.</p></div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Engine Reliability &amp; Performance Fixes</h2>
+    <table>
+      <thead><tr><th>Area</th><th>Enhancement</th></tr></thead>
+      <tbody>
+        <tr><td>Mark-to-Market Safety</td><td>Missing/halted prices fall back to last known close instead of valuing holdings at Rs 0.</td></tr>
+        <tr><td>Point-in-Time Accuracy</td><td>Benchmark index lookups slice strictly to <code>&lt;= t</code>, eliminating future-date leakage during replays.</td></tr>
+        <tr><td>Atomic State I/O</td><td>Temp-file + <code>fsync</code> + <code>os.replace</code> prevents corrupted JSON/cache files on abrupt exit.</td></tr>
+        <tr><td>Caching &amp; Speed</td><td>Binary <code>data/cache/</code> panel/OHLV cache, single weekly SuperTrend calculation per run, deduplicated Screener EPS chart cache.</td></tr>
+        <tr><td>Corporate Actions (V2)</td><td>Deterministic split, bonus, and cash-dividend adjustment directly from typed <code>CorporateAction</code> records.</td></tr>
+        <tr><td>Health Audit &amp; CI</td><td><code>health_check.py</code>, config schema validation, 55 passing pytest tests (25 V1 + 30 V2), clean ruff checks.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">How to Run Locally</h2>
+    <pre># V1 Enhanced CLI
+python3 engine.py validate
+python3 engine.py health
+python3 engine.py status
+python3 engine.py select --top-n 10 --min-turnover-cr 5 --use-quality
+python3 engine.py evaluate --horizon 21 --step 21 --top-n 10
+python3 engine.py report
+
+# V2 Enhanced CLI
+python3 -m nse_engine.cli screen --db data/nse_engine.sqlite --top-n 10
+python3 -m nse_engine.cli evaluate --db data/nse_engine.sqlite --horizon 21 --step 21 --top-n 10</pre>
+  </div>
+</div>
+</body>
+</html>
