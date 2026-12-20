@@ -224,6 +224,7 @@
   <div class="view" id="v-setups"></div>
   <div class="view" id="v-risk"></div>
   <div class="view" id="v-my"></div>
+  <div class="view" id="v-ideal"></div>
   <div class="view" id="v-enhanced"></div>
   <div class="view" id="v-more"></div>
   <p class="hint" id="foot" style="text-align:center;margin-top:18px"></p>
@@ -367,9 +368,9 @@ const syncBadge = () => !syncOn() ? '<span class="a" id="syncb" title="Your trad
 let D = LS.get('appdata', null), SECT = LS.get('sectors', null);
 const P = {};
 let ws = null, wsState = 'idle', lastTick = null, segStatus = '', errMsg = '', reconnectDelay = 3000, upBad = '';
-let view = LS.get('view3', (typeof localStorage !== 'undefined' && localStorage.getItem('gh')) ? 'today' : 'enhanced'), sortBy = LS.get('sort3', { mid10: { k: 'status', asc: true }, main: { k: 'pnlp', asc: false } });
+let view = LS.get('view3', (typeof localStorage !== 'undefined' && localStorage.getItem('gh')) ? 'today' : 'ideal'), sortBy = LS.get('sort3', { mid10: { k: 'status', asc: true }, main: { k: 'pnlp', asc: false } });
 let heatFilter = 'all', heatMetric = 'today', idxChartKey = null, drawerSym = null;
-const TABS = [['today', 'Today', '◉'], ['heat', 'Heatmap', '▦'], ['paper', 'Paper', '◆'], ['lists', 'Lists', '⭐'], ['risk', 'Risk', '🚨'], ['my', 'My money', '₹'], ['enhanced', 'Enhanced', '✨'], ['more', 'More', '☰']], MTABS = ['today', 'paper', 'lists', 'enhanced', 'more'];
+const TABS = [['today', 'Today', '◉'], ['heat', 'Heatmap', '▦'], ['paper', 'Paper', '◆'], ['lists', 'Lists', '⭐'], ['risk', 'Risk', '🚨'], ['my', 'My money', '₹'], ['ideal', 'Ideal', '🎯'], ['enhanced', 'Enhanced', '✨'], ['more', 'More', '☰']], MTABS = ['today', 'ideal', 'lists', 'enhanced', 'more'];
 let paperSel = LS.get('paperSel2', 'real');
 const applyTheme = () => { const t = LS.get('theme', 'auto'); if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t; };
 applyTheme();
@@ -1082,7 +1083,7 @@ function eveningHtml() {
 }
 function renderMore(M) {
   const held = new Set(ports().flatMap(p => p.rows.map(r => r.sym))), log = LS.get('alertlog', []).filter(a => a.d === ist().date);
-  $('v-more').innerHTML = `<div class="show-s"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px">${[['heat', '▦ Heatmap'], ['risk', '🚨 Risk'], ['enhanced', '✨ Enhanced']].map(([k, l]) => `<button class="btn" data-gov="${k}" style="padding:14px;font-size:14px">${l}</button>`).join('')}</div></div><div class="grid">
+  $('v-more').innerHTML = `<div class="show-s"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px">${[['heat', '▦ Heatmap'], ['risk', '🚨 Risk'], ['paper', '◆ Paper']].map(([k, l]) => `<button class="btn" data-gov="${k}" style="padding:14px;font-size:14px">${l}</button>`).join('')}</div></div><div class="grid">
     <div class="card c7"><h3>Top candidates <span class="r mute">last evening's ranking</span></h3><div class="wrap"><table><thead><tr><th>#</th><th style="text-align:left">Stock</th><th>Price</th><th>Today</th><th>50D</th><th class="hide-s">Sector</th></tr></thead><tbody>
       ${D.cands.map((c, i) => { const x = price(c.sym, c.key), r = refOf[c.sym] || []; const a50 = x.lv && r[4] ? x.lv > r[4] / 49 : null;
         return `<tr data-s="${c.sym}"><td>${i + 1}</td><td style="text-align:left"><span class="symb">${c.sym}</span>${lk(c.sym)}${held.has(c.sym) ? ' ★' : ''}${x.lv && r[6] && x.lv > r[6] ? ' <span class="pill p-hold" style="font-size:9.5px">20D HIGH</span>' : ''}</td><td>${f2(x.lv)}</td><td>${pc(chg(x.ltp, x.cp))}</td><td>${a50 == null ? '–' : a50 ? '<span class="up">✓</span>' : '<span class="dn">✗</span>'}</td><td class="hide-s mute">${esc(sectorOf(c.sym))}</td></tr>`; }).join('')}</tbody></table></div>
@@ -3899,7 +3900,7 @@ function bindSize(sym) {
 }
 
 
-const APPV = 'v12.63+ · Enhanced 20 Dec (v2)';
+const APPV = 'v12.63+ · Ideal + Enhanced 20 Dec (v4)';
 // Kite sends you back here after a basket (…?type=basket&status=…&request_token=…): say how it went and drop the token from the address
 (() => { const q = new URLSearchParams(location.search); if (!q.has('status') && !q.has('request_token')) return;
   const ok = q.get('status') === 'success'; history.replaceState(null, '', location.pathname + location.hash);
@@ -4967,6 +4968,182 @@ function diaryNag() {   // once a day: remind about due reviews
 }
 const diaryTodayHtml = () => { const due = diaryDue(); return due.length ? `<div class="card c12" data-godiary="1" style="cursor:pointer;border-color:var(--warn);padding:10px 16px"><b class="warn">📓 ${due.length} diary note${due.length > 1 ? 's' : ''} to review</b> <span class="mute">${due.slice(0, 6).map(e => esc(e.sym)).join(' · ')} → open</span></div>` : ''; };
 
+// ───── 🎯 Ideal De-Overlapped Portfolio & Hedge Blueprint (works with zero tokens) ─────
+let IDEAL_DATA = null, IDEAL_ERR = '', IDEAL_LOADING = false;
+let idealCap = Number(LS.get('idealCap', 1000000)) || 1000000;
+let idealWealth = Number(LS.get('idealWealth', 2500000)) || 2500000;
+let idealFilter = LS.get('idealFilter', 'all');
+async function loadIdealPortfolio(force = false) {
+  if (IDEAL_DATA && !force) return;
+  if (IDEAL_LOADING) return;
+  if (IDEAL_ERR && !force) return;
+  IDEAL_LOADING = true;
+  if (force) IDEAL_ERR = '';
+  try {
+    const r = await fetch('./ideal_portfolio.json', { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    IDEAL_DATA = await r.json();
+    IDEAL_ERR = '';
+  } catch (e) {
+    IDEAL_ERR = String(e.message || e);
+  } finally {
+    IDEAL_LOADING = false;
+  }
+  if (view === 'ideal') renderIdeal();
+}
+function fmtInr(n) {
+  if (n == null || !Number.isFinite(n)) return '–';
+  return '₹' + Math.round(n).toLocaleString('en-IN');
+}
+function renderIdeal() {
+  const el = $('v-ideal');
+  if (!el) return;
+  try {
+    loadIdealPortfolio(false);
+    if (IDEAL_ERR) {
+      el.innerHTML = `<div class="card empty">Could not load ideal_portfolio.json: ${esc(IDEAL_ERR)} <button class="btn" id="idealRetry" style="margin-left:8px">Retry</button></div>`;
+      const rb = $('idealRetry'); if (rb) rb.onclick = () => loadIdealPortfolio(true);
+      return;
+    }
+    if (!IDEAL_DATA) {
+      el.innerHTML = '<div class="card empty">Loading ideal portfolio…</div>';
+      return;
+    }
+    const D0 = IDEAL_DATA, m = D0.market || {}, stocks = D0.stocks || [], flagged = D0.flagged_holdings || [];
+    const shown = idealFilter === 'all' ? stocks : stocks.filter(s => s.role.toLowerCase() === idealFilter);
+    const totalRiskRs = stocks.reduce((acc, s) => acc + (idealCap * (s['weight_%'] || 0) / 100) * (Math.abs(s['risk_%'] || 0) / 100), 0);
+    const totalRiskPct = idealCap > 0 ? (totalRiskRs / idealCap * 100) : 0;
+    const avgQ = stocks.length ? (stocks.reduce((a, s) => a + (s.qscore || 0), 0) / stocks.length) : 0;
+    const avgRS = stocks.length ? (stocks.reduce((a, s) => a + (s.rs || 0), 0) / stocks.length) : 0;
+
+    // Live price override if user has Upstox connected
+    const livePx = sym => {
+      if (typeof universe !== 'function' || typeof price !== 'function' || !D) return null;
+      const k = universe().get(sym);
+      if (!k) return null;
+      const x = price(sym, k);
+      return x && x.lv ? x.lv : null;
+    };
+
+    const kpi = (k, v, cls = '', sub = '') => `<div class="card" style="padding:12px 14px"><div class="k">${k}</div><div class="v num ${cls}" style="font-size:20px;margin-top:2px">${v}</div>${sub ? `<div class="mute" style="font-size:11px;margin-top:2px">${sub}</div>` : ''}</div>`;
+
+    const hdr = `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px">
+      <span style="font-weight:750;font-size:16px">🎯 ${esc(D0.title || 'Ideal Portfolio')}</span>
+      <span class="pill p-hold">as of ${esc(D0.as_of || '')}</span>
+      <span class="grow"></span>
+      <button class="btn" id="idealGoEnh" style="padding:6px 10px;font-size:12px">✨ Enhanced Analytics</button>
+      <a class="btn" href="./ideal_portfolio.json" target="_blank" rel="noopener" style="text-decoration:none;padding:6px 10px;font-size:12px">JSON ↗</a>
+    </div>`;
+
+    const mktBar = `<div class="card" style="margin-bottom:14px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:12.5px">
+      <span><b>${esc(m.signal || '–')}</b> · Equity Rule: <b class="up">${m['equity_exposure_%'] || 100}% ON</b></span>
+      <span>Breadth &gt;200D: <b>${m['breadth_200_%']}%</b> <span class="mute">(cut &lt;40%)</span></span>
+      <span>Ledger: <b class="warn">${esc(m.ledger_label || '–')} (${m.ledger_score})</b></span>
+      <span>NIFTY 50: <b>${Number(m.nifty50 || 0).toLocaleString('en-IN')}</b> <span class="mute">(${m['nifty_from_high_%']}% off high)</span></span>
+      <span>India VIX: <b>${m.vix}</b></span>
+      <span>Crash Risk: <b>${m.crash_score} (${esc(m.crash_level || '')})</b></span>
+    </div>`;
+
+    const kpis = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:14px">
+      ${kpi('Stocks / Sectors', `${stocks.length} / 9`, '', 'Max 2 per sector · 0 ASM')}
+      ${kpi('Avg Quality Score', avgQ.toFixed(0), 'up', 'All ≥ 74 · CFO/NP ≥ 0.80×')}
+      ${kpi('Avg Relative Strength', avgRS.toFixed(0), 'up', 'Near 52-week highs')}
+      ${kpi('Portfolio Stop Risk', `${totalRiskPct.toFixed(1)}%`, 'warn', `${fmtInr(totalRiskRs)} if all hit stop`)}
+      ${kpi('Single-Stock Cap', '≤ 9.0%', '', 'Fixes SBC 10.4% overlap')}
+      ${kpi('Market Rule', `${m['equity_exposure_%'] || 100}% EQ`, 'up', 'GOLDBEES if breadth <40%')}
+    </div>`;
+
+    const sizer = `<div class="card" style="margin-bottom:14px">
+      <h3>Position Size &amp; Wealth Hedge Calculator <span class="r mute">edit ₹ amounts — updates instantly</span></h3>
+      <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin-bottom:12px">
+        <label style="font-size:12px;color:var(--mute)">Stock Sleeve Capital (₹)<br><input id="idealCapIn" type="number" step="50000" min="50000" value="${idealCap}" style="margin-top:4px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card2);color:var(--ink);font:600 14px inherit;width:165px"></label>
+        <label style="font-size:12px;color:var(--mute)">Total Long-Term Wealth (₹)<br><input id="idealWIn" type="number" step="100000" min="100000" value="${idealWealth}" style="margin-top:4px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card2);color:var(--ink);font:600 14px inherit;width:175px"></label>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;flex:1;min-width:240px">
+          ${(D0.wealth_split || []).map(w => `<div style="flex:1;min-width:110px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px">
+            <div style="font-size:10.5px;color:var(--mute)">${esc(w.bucket)}</div>
+            <div style="font-weight:750;font-size:14px;margin-top:2px">${w.pct}% · ${fmtInr(idealWealth * w.pct / 100)}</div>
+          </div>`).join('')}
+        </div>
+      </div>
+      <div class="hint">Tip: If you use 40% of total wealth (${fmtInr(idealWealth * 0.4)}) as your stock sleeve, a −30% equity drawdown hits total wealth by only ~−12%.</div>
+    </div>`;
+
+    const tableRows = shown.map((s, i) => {
+      const lp = livePx(s.sym), px = lp || s.close;
+      const alloc = idealCap * (s['weight_%'] || 0) / 100;
+      const qty = px ? Math.floor(alloc / px) : 0;
+      const dist = (px && s.exit_px) ? ((s.exit_px / px - 1) * 100) : s['risk_%'];
+      const riskRs = alloc * (Math.abs(dist || 0) / 100);
+      const badgeCol = s.role === 'KEEP' ? '#0f766e' : '#2563eb';
+      const qCol = (s.qscore || 0) >= 85 ? '#0a8f4f' : '#c4700a';
+      return `<tr data-s="${esc(s.sym)}">
+        <td class="mute">${i + 1}</td>
+        <td style="text-align:left">
+          <span class="symb">${esc(s.sym)}</span>
+          <span style="display:inline-block;margin-left:4px;font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:5px;background:${badgeCol};color:#fff">${esc(s.role)}</span>
+          <span class="lks"><a href="https://www.tradingview.com/chart/?symbol=NSE:${encodeURIComponent(s.sym)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">TV</a><a href="https://www.screener.in/company/${encodeURIComponent(s.sym)}/" target="_blank" rel="noopener" onclick="event.stopPropagation()">SC</a></span>
+          <small class="mute" style="display:block">${esc(s.sector)} · ${esc(s.note)}</small>
+        </td>
+        <td class="num"><b>${px ? px.toFixed(2) : '–'}</b>${lp ? '<small class="up" style="display:block">LIVE</small>' : ''}</td>
+        <td class="num"><b>${s['weight_%'].toFixed(1)}%</b><small class="mute" style="display:block">${fmtInr(alloc)} · ${qty} sh</small></td>
+        <td class="num"><b class="dn">${s.exit_px ? '₹' + s.exit_px.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '–'}</b><small class="mute" style="display:block">${dist != null ? dist.toFixed(1) + '%' : '–'} (${fmtInr(riskRs)})</small></td>
+        <td class="num"><span style="display:inline-block;padding:2px 6px;border-radius:6px;font-size:11px;font-weight:700;background:${qCol};color:#fff">${s.qscore || '–'}</span></td>
+        <td class="num" style="font-weight:700;color:var(--up)">${s.rs || '–'}</td>
+        <td class="num hide-s">${s.roce != null ? s.roce.toFixed(1) + '%' : '–'}</td>
+        <td class="num hide-s">${s.eps_g != null ? (s.eps_g >= 0 ? '+' : '') + s.eps_g.toFixed(0) + '%' : '–'}</td>
+        <td class="num hide-s">${s.cfo_np != null ? s.cfo_np.toFixed(2) + '×' : '–'}</td>
+        <td class="num hide-s">${s.de != null ? s.de.toFixed(2) : '–'}</td>
+        <td class="num hide-s">${s.pe != null ? s.pe.toFixed(1) : '–'}</td>
+      </tr>`;
+    }).join('');
+
+    const bk = D0.backup || {};
+    const tableCard = `<div class="card" style="margin-bottom:14px">
+      <h3>Ideal 12-Stock Portfolio — Buy, Size &amp; Exit Levels <span class="r mute">zero ASM · max 2/sector</span></h3>
+      <div class="chips" style="margin-bottom:10px">
+        ${[['all', `All (${stocks.length})`], ['keep', 'Keep Core (5)'], ['upgrade', 'Upgrades (7)']].map(([k, l]) => `<button class="chip ${idealFilter === k ? 'on' : ''}" data-ifilt="${k}">${l}</button>`).join('')}
+      </div>
+      <div class="wrap"><table>
+        <thead><tr><th>#</th><th style="text-align:left">Stock</th><th>Price</th><th>Target Wt / Qty</th><th>Exit Stop</th><th>Qual</th><th>RS</th><th class="hide-s">ROCE</th><th class="hide-s">EPS YoY</th><th class="hide-s">CFO/NP</th><th class="hide-s">D/E</th><th class="hide-s">PE</th></tr></thead>
+        <tbody>${tableRows}</tbody>
+      </table></div>
+      ${bk.sym ? `<div class="hint" style="margin-top:8px"><b>Auto backup:</b> ${esc(bk.sym)} (₹${bk.close}, Q ${bk.qscore}, RS ${bk.rs}, Exit ₹${bk.exit_px} / ${bk['risk_%']}%) — ${esc(bk.note)}.</div>` : ''}
+      <div class="hint" style="margin-top:4px"><b>KEEP</b> stocks show exact weekly SuperTrend(10,3) exits from your engine state. <b>UPGRADE</b> stocks show an initial −17% protective hard stop until you replace it with TradingView / NSE weekly SuperTrend(10,3) on Friday closes.</div>
+    </div>`;
+
+    const gridBottom = `<div class="grid">
+      <div class="card c6"><h3>5-Layer Hedging Playbook</h3>
+        ${(D0.hedges || []).map(h => `<div class="al" style="font-size:12.5px"><b>${esc(h.layer)}</b> <span class="mute">(${esc(h.trigger)})</span><div style="margin-top:2px">${esc(h.action)}</div></div>`).join('')}
+      </div>
+      <div class="card c6"><h3>Exact Exit Rules</h3>
+        ${(D0.exit_rules || []).map((r, i) => `<div class="al" style="font-size:12.5px"><b>${i + 1}.</b> ${esc(r)}</div>`).join('')}
+      </div>
+      <div class="card c12"><h3>Current Paper Holdings Flagged (Why De-Overlap Matters) <span class="r mute">quality / debt / cash-flow / ASM flags</span></h3>
+        <div class="wrap"><table>
+          <thead><tr><th style="text-align:left">Stock</th><th style="text-align:left">Books</th><th>Close</th><th>Current Exit</th><th>Qual</th><th style="text-align:left">Red Flag</th></tr></thead>
+          <tbody>${flagged.map(f => `<tr data-s="${esc(f.sym)}">
+            <td style="text-align:left"><span class="symb">${esc(f.sym)}</span></td>
+            <td style="text-align:left" class="mute">${esc((f.books || []).join(', '))}</td>
+            <td class="num">${f.close != null ? f.close.toFixed(2) : '–'}</td>
+            <td class="num">${f.exit_px != null ? '₹' + f.exit_px.toFixed(2) : '–'}</td>
+            <td class="num"><b class="${(f.qscore || 0) < 55 ? 'dn' : 'warn'}">${f.qscore != null ? f.qscore : '–'}</b></td>
+            <td style="text-align:left;font-size:12px">${esc(f.reason)}</td>
+          </tr>`).join('')}</tbody>
+        </table></div>
+      </div>
+    </div>
+    <p class="hint" style="margin-top:12px">${esc(D0.disclaimer || '')}</p>`;
+
+    el.innerHTML = hdr + mktBar + kpis + sizer + tableCard + gridBottom;
+    const gEnh = $('idealGoEnh'); if (gEnh) gEnh.onclick = () => { view = 'enhanced'; LS.set('view3', view); render(); window.scrollTo(0, 0); };
+    const capIn = $('idealCapIn'); if (capIn) capIn.onchange = () => { idealCap = Math.max(10000, Number(capIn.value) || 1000000); LS.set('idealCap', idealCap); renderIdeal(); };
+    const wIn = $('idealWIn'); if (wIn) wIn.onchange = () => { idealWealth = Math.max(10000, Number(wIn.value) || 2500000); LS.set('idealWealth', idealWealth); renderIdeal(); };
+    el.querySelectorAll('[data-ifilt]').forEach(b => b.onclick = () => { idealFilter = b.dataset.ifilt; LS.set('idealFilter', idealFilter); renderIdeal(); });
+  } catch (e) {
+    el.innerHTML = `<div class="card empty">Ideal tab error: ${esc(String(e.message || e))}</div>`;
+  }
+}
+
 // ───── ✨ Enhanced Analytics & Multi-Factor Stock Ranker (Live market+ v2.0) ─────
 let ENH_DATA = null, ENH_ERR = '', ENH_LOADING = false;
 let enhPreset = LS.get('enhPreset', 'balanced'), enhTopN = LS.get('enhTopN', 30);
@@ -5168,11 +5345,15 @@ function render() {
   $('tabs').innerHTML = navHtml(false); $('mnav').innerHTML = navHtml(true);
   document.querySelectorAll('#tabs button, #mnav button').forEach(b => b.onclick = () => { view = b.dataset.v; LS.set('view3', view); render(); window.scrollTo(0, 0); });
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + view));
+  if (view === 'ideal') {
+    $('fresh').innerHTML = freshHtml();
+    if (!D) { renderIdeal(); return; }
+  }
   if (view === 'enhanced') {
     $('fresh').innerHTML = freshHtml();
     if (!D) { renderEnhanced(); return; }
   }
-  if (!D) { $('v-' + view).innerHTML = `<div class="card empty">${(up() && gh()) ? (errMsg || 'Loading data…') : 'Tap ⚙︎ and add your two tokens to start — or tap <b>Enhanced</b> for the portfolio analytics &amp; selection dashboard.'}</div>`; if (!up() || !gh()) { if (!setupOpen) showSetup(true); } return; }
+  if (!D) { $('v-' + view).innerHTML = `<div class="card empty">${(up() && gh()) ? (errMsg || 'Loading data…') : 'Tap ⚙︎ and add your two tokens to start — or tap <b>🎯 Ideal</b> / <b>✨ Enhanced</b> (works immediately without tokens).'}</div>`; if (!up() || !gh()) { if (!setupOpen) showSetup(true); } return; }
   refOf = {}; for (const r of D.ref) refOf[r[0]] = r;
   const M = market(), PF = ports().map(p => ({ id: p.id, title: p.title, ...portfolio(p) }));
   alerts(M, PF); checkPriceAlerts(); recordAdl(M);
@@ -5185,6 +5366,7 @@ function render() {
   else if (view === 'lists') { if (!document.activeElement.closest('#v-lists input, #v-lists select')) renderLists(); }
   else if (view === 'setups') { view = 'lists'; listSel = 'setups'; render(); }
   else if (view === 'risk') renderRisk();
+  else if (view === 'ideal') renderIdeal();
   else if (view === 'enhanced') renderEnhanced();
   else if (view === 'paper' && paperSel === 'real') { if (!document.activeElement.closest('#v-paper input')) renderReal(PF); }
   else if (view === 'paper' && paperSel === 'mylist') { if (!document.activeElement.closest('#v-paper input, #v-paper select')) { renderMy(PF, 'paper', 'v-paper'); $('v-paper').querySelectorAll('[data-psel]').forEach(b => b.onclick = () => { paperSel = b.dataset.psel; LS.set('paperSel2', paperSel); render(); }); } }
