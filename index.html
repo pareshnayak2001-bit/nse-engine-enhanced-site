@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Live market">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0f1216">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://api.upstox.com https://assets.upstox.com wss://*.upstox.com https://api.github.com https://raw.githubusercontent.com https://api.mfapi.in https://generativelanguage.googleapis.com https://api.groq.com; worker-src 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.upstox.com https://assets.upstox.com wss://*.upstox.com https://api.github.com https://raw.githubusercontent.com https://api.mfapi.in https://generativelanguage.googleapis.com https://api.groq.com; worker-src 'self'; manifest-src 'self'">
 <style>
   :root { --bg:#f4f5f7; --card:#fff; --card2:#fafbfc; --ink:#0f1419; --mute:#667085; --line:#e5e7eb; --up:#0a8f4f; --dn:#d92d20; --warn:#c4700a; --chip:#eef0f3; --acc:#2f6bff; --nav:#ffffffe8; --shadow:0 1px 2px #1018280d, 0 1px 3px #1018281a; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --bg:#0a0d11; --card:#12161c; --card2:#161b22; --ink:#e6e9ee; --mute:#8b95a3; --line:#222933; --up:#2fbf71; --dn:#ff5c5c; --warn:#f5a524; --chip:#1a2029; --acc:#5b8cff; --nav:#12161ce8; --shadow:0 0 0 1px #ffffff08; } }
@@ -3899,7 +3899,7 @@ function bindSize(sym) {
 }
 
 
-const APPV = 'v12.63+ · Enhanced 20 Dec';
+const APPV = 'v12.63+ · Enhanced 20 Dec (v2)';
 // Kite sends you back here after a basket (…?type=basket&status=…&request_token=…): say how it went and drop the token from the address
 (() => { const q = new URLSearchParams(location.search); if (!q.has('status') && !q.has('request_token')) return;
   const ok = q.get('status') === 'success'; history.replaceState(null, '', location.pathname + location.hash);
@@ -5012,12 +5012,22 @@ function enhSvgChart(curves) {
   const leg = sel.map(([k, pts]) => `<span style="margin-right:12px;font-size:12px"><i style="display:inline-block;width:10px;height:3px;background:${pal[k][0]};vertical-align:middle;margin-right:4px"></i>${esc(k)} <b>${(pts[pts.length - 1][1] - 100 >= 0 ? '+' : '') + (pts[pts.length - 1][1] - 100).toFixed(2)}%</b></span>`).join('');
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${g}${lines}</svg><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${leg}</div>`;
 }
-async function loadEnhancedAnalytics() {
-  if (ENH_DATA || ENH_LOADING) return;
+async function loadEnhancedAnalytics(force = false) {
+  if (ENH_DATA && !force) return;
+  if (ENH_LOADING) return;
+  if (ENH_ERR && !force) return;
   ENH_LOADING = true;
-  try { const r = await fetch('./analytics.json', { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); ENH_DATA = await r.json(); ENH_ERR = ''; }
-  catch (e) { ENH_ERR = String(e.message || e); }
-  ENH_LOADING = false;
+  if (force) ENH_ERR = '';
+  try {
+    const r = await fetch('./analytics.json', { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    ENH_DATA = await r.json();
+    ENH_ERR = '';
+  } catch (e) {
+    ENH_ERR = String(e.message || e);
+  } finally {
+    ENH_LOADING = false;
+  }
   if (view === 'enhanced') renderEnhanced();
 }
 function enhBoardRows() {
@@ -5032,14 +5042,17 @@ function enhBoardRows() {
   const num = v => { const x = parseFloat(v); return Number.isFinite(x) ? x : null; };
   const rows = ub.filter(r => r.symbol && (num(r.close || r.price) || 0) >= 20 && (num(r.cr_day || r.adv_cr) || 0) >= 5).map(r => {
     const sym = r.symbol, f = fMap[sym] || {};
-    const rs = num(r.rs), r100 = num(r.r100 || r.r6m || r.r126), r30 = num(r.r30 || r.r1m || r.r21), r10 = num(r.r10 || r.r5);
-    const offHi = num(r.off_high), vs200 = num(r.vs200), volRatio = num(r.up_dn_vol || r.vratio);
+    const rs = num(r.rs), r100 = num(r.r100), r30 = num(r.r30), r10 = num(r.r10);
+    const r5 = num(r.r5), r2 = num(r.r2), r1 = num(r.r1);
+    const offHi = num(r.off_high), vs200 = num(r.vs200);
+    const cfoNp = num(f.cfo_np), roce = num(f.roce), epsG = num(f.eps_g);
     const q = Number.isFinite(qMap[sym]) ? qMap[sym] : null;
     const momRaw = (rs != null ? rs : 0) * 0.6 + (r100 != null ? r100 : 0) * 0.4;
     const smoothRaw = (offHi != null ? offHi : -25) + (vs200 != null ? Math.min(40, vs200) * 0.35 : 0);
-    const flowRaw = volRatio != null ? volRatio : 0;
-    const qualRaw = q != null ? q : 45; // conservative prior instead of 50+
-    return { sym, price: num(r.close || r.price), adv: num(r.cr_day || r.adv_cr), rs, r100, r30, r10, offHi, vs200, q, momRaw, smoothRaw, flowRaw, qualRaw, baseScore: num(r.score), d1: num(r.d1 || r.chg || r.today), epsG: num(f.eps_g), roce: num(f.roce) };
+    const flowRaw = r.bigvol ? (parseFloat(r.bigvol) || 0) : 0;
+    const cashAdj = cfoNp != null ? Math.max(-10, Math.min(10, (cfoNp - 0.7) * 12)) : -4;
+    const qualRaw = (q != null ? q : 45) + cashAdj;
+    return { sym, price: num(r.close || r.price), adv: num(r.cr_day || r.adv_cr), rs, r100, r30, r10, r5, r2, r1, offHi, vs200, q, momRaw, smoothRaw, flowRaw, qualRaw, baseScore: num(r.score), epsG, roce, cfoNp };
   });
   if (!rows.length) return [];
   const zMom = enhWinZ(rows.map(x => x.momRaw));
@@ -5057,79 +5070,87 @@ function enhBoardRows() {
 function renderEnhanced() {
   const el = $('v-enhanced');
   if (!el) return;
-  loadEnhancedAnalytics();
-  const data = ENH_DATA, blend = (data && data.final_blend) || {}, ov = (data && data.overlap) || {}, hl = (data && data.health) || {};
-  const ports = (data && data.portfolios) || [], tax = (data && data.tax_countdown) || [];
-  const fmt = (v, s = '') => v == null ? '–' : `${v}${s}`;
-  const sfmt = (v, s = '') => v == null ? '–' : `${v >= 0 ? '+' : ''}${Number(v).toFixed(2)}${s}`;
-  const ranked = enhBoardRows();
+  try {
+    loadEnhancedAnalytics(false);
+    const data = ENH_DATA, blend = (data && data.final_blend) || {}, ov = (data && data.overlap) || {}, hl = (data && data.health) || {};
+    const ports = (data && data.portfolios) || [], tax = (data && data.tax_countdown) || [];
+    const fmt = (v, s = '') => v == null ? '–' : `${v}${s}`;
+    const sfmt = (v, s = '') => v == null ? '–' : `${v >= 0 ? '+' : ''}${Number(v).toFixed(2)}${s}`;
+    const ranked = enhBoardRows();
 
-  const kpiCard = (k, v, cls = '') => `<div class="card" style="padding:12px 14px"><div class="k">${k}</div><div class="v num ${cls}" style="font-size:20px;margin-top:2px">${v}</div></div>`;
-  const navLinks = `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px">
-    <span style="font-weight:700;font-size:15px">✨ Enhanced Engine v2.0</span>
-    <span class="mute" style="font-size:12px">Standalone copy — master repos untouched</span>
-    <span class="grow"></span>
-    <a class="btn" href="./analytics.html" target="_blank" rel="noopener" style="text-decoration:none;padding:6px 10px;font-size:12px">Full Report ↗</a>
-    <a class="btn" href="./selection.html" target="_blank" rel="noopener" style="text-decoration:none;padding:6px 10px;font-size:12px">Selection Upgrades ↗</a>
-    <a class="btn" href="./analytics.json" target="_blank" rel="noopener" style="text-decoration:none;padding:6px 10px;font-size:12px">JSON ↗</a>
-  </div>`;
-
-  const rankerHtml = ranked.length ? `
-    <div class="card" style="margin-top:14px">
-      <h3>Enhanced Multi-Factor Ranker <span class="r mute">winsorized z-scores · live from your board</span></h3>
-      <div class="chips" style="margin-bottom:10px">
-        ${Object.entries(ENH_PRESETS).map(([k, v]) => `<button class="chip ${enhPreset === k ? 'on' : ''}" data-epreset="${k}">${esc(v.label)}</button>`).join('')}
-        <span style="width:10px"></span>
-        ${[15, 30, 60, 120].map(n => `<button class="chip ${enhTopN === n ? 'on' : ''}" data-etopn="${n}">Top ${n}</button>`).join('')}
-      </div>
-      <div class="wrap"><table>
-        <thead><tr><th>#</th><th style="text-align:left">Stock</th><th>Price</th><th>vs 200D</th><th>Off High</th><th>100D</th><th>30D</th><th>RS</th><th>Qual</th><th>Enh Score</th></tr></thead>
-        <tbody>${ranked.slice(0, enhTopN).map((r, i) => `
-          <tr data-s="${esc(r.sym)}">
-            <td class="mute">${i + 1}</td>
-            <td style="text-align:left"><span class="symb">${esc(r.sym)}</span>${r.q != null ? ` <span class="pill" style="font-size:10px;padding:1px 5px;border-radius:6px;background:${r.q >= 70 ? '#0a8f4f' : r.q >= 50 ? '#c4700a' : '#667085'};color:#fff">${Math.round(r.q)}</span>` : ''}
-              <a class="ext" href="https://www.tradingview.com/chart/?symbol=NSE:${encodeURIComponent(r.sym)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">TV</a>
-              <a class="ext" href="https://www.screener.in/company/${encodeURIComponent(r.sym)}/" target="_blank" rel="noopener" onclick="event.stopPropagation()">SC</a>
-              <small class="mute">₹${r.adv != null ? r.adv.toFixed(0) : '–'} Cr/day${r.roce != null ? ` · ROCE ${r.roce.toFixed(0)}%` : ''}</small></td>
-            <td class="num">${r.price != null ? r.price.toFixed(2) : '–'}</td>
-            ${enhHeatCell(r.vs200)}${enhHeatCell(r.offHi)}${enhHeatCell(r.r100)}${enhHeatCell(r.r30)}
-            <td class="num" style="font-weight:700;color:${(r.rs || 0) >= 80 ? 'var(--up)' : 'inherit'}">${r.rs != null ? Math.round(r.rs) : '–'}</td>
-            <td class="num">${r.q != null ? Math.round(r.q) : '–'}</td>
-            <td class="num" style="font-weight:800;color:${r.enhScore >= 75 ? 'var(--up)' : r.enhScore >= 55 ? 'var(--ink)' : 'var(--mute)'}">${r.enhScore}</td>
-          </tr>`).join('')}</tbody>
-      </table></div>
-      <p class="hint" style="margin-top:8px">Click any stock row to open its full chart drawer. Missing quality scores shrink conservatively toward 45 (never a free 50+). Weights: Mom ${Math.round(ENH_PRESETS[enhPreset].wMom*100)}% · Smooth/Near-High ${Math.round(ENH_PRESETS[enhPreset].wSmooth*100)}% · Flow ${Math.round(ENH_PRESETS[enhPreset].wFlow*100)}% · Quality ${Math.round(ENH_PRESETS[enhPreset].wQual*100)}%.</p>
-    </div>` : `<div class="card" style="margin-top:14px"><h3>Enhanced Multi-Factor Ranker</h3><p class="mute" style="font-size:13px">${D ? 'Open the <b>Lists</b> tab once to load your evening board CSVs — then come back here to re-rank with winsorized z-scores, quality shrinkage, and live weight presets.' : 'Add your Upstox + GitHub tokens in <b>⚙︎</b> (stays only on this device) to unlock live prices, mini sparklines, and the interactive multi-factor stock ranker across your full NSE universe. Portfolio analytics below work immediately without tokens!'}</p></div>`;
-
-  const body = ENH_ERR ? `<div class="card empty">Could not load analytics.json: ${esc(ENH_ERR)}</div>` : !data ? `<div class="card empty">Loading enhanced analytics…</div>` : `
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px">
-      ${kpiCard('Final Blend Return', sfmt(blend['total_return_%'], '%'), (blend['total_return_%'] || 0) >= 0 ? 'up' : 'dn')}
-      ${kpiCard('Max Drawdown', fmt(blend['max_drawdown_%'], '%'))}
-      ${kpiCard('Ann. Volatility', fmt(blend['ann_vol_%'], '%'))}
-      ${kpiCard('Effective N (Final)', fmt(ov.effective_n))}
-      ${kpiCard('Overlapping Stocks', String((ov.overlapping || []).length), (ov.overlapping || []).length > 6 ? 'warn' : '')}
-      ${kpiCard('Health Audit', esc(hl.status || '?'), hl.errors ? 'dn' : hl.warnings ? 'warn' : 'up')}
-    </div>
-    <div class="card" style="margin-bottom:14px"><h3>Equity Curves (Indexed to 100) <span class="r mute">snapshot ${esc(data.generated || '')}</span></h3>${enhSvgChart(data.curves)}</div>
-    <div class="grid">
-      <div class="card c7"><h3>Portfolio Scoreboard</h3><div class="wrap"><table>
-        <thead><tr><th style="text-align:left">Portfolio</th><th>Days</th><th>Return</th><th>vs N500</th><th>Max DD</th><th>Hold</th></tr></thead>
-        <tbody>${ports.filter(p => p.metrics && p.metrics.trading_days).map(p => `<tr><td style="text-align:left"><b>${esc(p.id)}</b>${p.final ? ' <span class="chip on" style="padding:1px 5px;font-size:9.5px">FINAL</span>' : ''}</td><td>${p.metrics.trading_days}</td><td class="${(p.metrics['total_return_%'] || 0) >= 0 ? 'up' : 'dn'}"><b>${sfmt(p.metrics['total_return_%'], '%')}</b></td><td>${sfmt(p.metrics['excess_vs_nifty500_%'], '%')}</td><td>${fmt(p.metrics['max_drawdown_%'], '%')}</td><td>${p.holdings_count}</td></tr>`).join('')}</tbody>
-      </table></div></div>
-      <div class="card c5"><h3>Cross-Portfolio Overlap <span class="r mute">HHI ${fmt(ov.hhi)}</span></h3><div class="wrap"><table>
-        <thead><tr><th style="text-align:left">Symbol</th><th style="text-align:left">Held In</th><th>Est Wt</th></tr></thead>
-        <tbody>${(ov.overlapping || []).slice(0, 12).map(r => `<tr><td style="text-align:left"><b>${esc(r.symbol)}</b></td><td style="text-align:left" class="mute">${esc((r.books || []).join(', '))}</td><td class="num"><b>${Number(r['effective_weight_%'] || 0).toFixed(1)}%</b></td></tr>`).join('') || '<tr><td colspan="3" class="mute">No overlaps.</td></tr>'}</tbody>
-      </table></div></div>
-      <div class="card c6"><h3>Health Audit (${hl.errors || 0} err, ${hl.warnings || 0} warn)</h3>${(hl.findings || []).map(f => `<div class="al" style="font-size:12.5px"><b class="${f.level === 'ERROR' ? 'dn' : f.level === 'WARN' ? 'warn' : 'up'}">[${esc(f.level)}]</b> ${esc(f.area)}: ${esc(f.message)}</div>`).join('')}</div>
-      <div class="card c6"><h3>LTCG Tax Countdown (Open Final)</h3><div class="wrap"><table>
-        <thead><tr><th style="text-align:left">Stock</th><th>Book</th><th>Held</th><th>To LTCG</th></tr></thead>
-        <tbody>${tax.slice(0, 12).map(r => `<tr><td style="text-align:left"><b>${esc(r.symbol)}</b></td><td class="mute">${esc(r.portfolio)}</td><td>${r.days_held}d</td><td>${r.days_to_ltcg}d</td></tr>`).join('') || '<tr><td colspan="4" class="mute">No open positions.</td></tr>'}</tbody>
-      </table></div></div>
+    const kpiCard = (k, v, cls = '') => `<div class="card" style="padding:12px 14px"><div class="k">${k}</div><div class="v num ${cls}" style="font-size:20px;margin-top:2px">${v}</div></div>`;
+    const navLinks = `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px">
+      <span style="font-weight:700;font-size:15px">✨ Enhanced Engine v2.0</span>
+      <span class="mute" style="font-size:12px">Standalone copy — master repos untouched</span>
+      <span class="grow"></span>
+      <a class="btn" href="./analytics.html" target="_blank" rel="noopener" style="text-decoration:none;padding:6px 10px;font-size:12px">Full Report ↗</a>
+      <a class="btn" href="./selection.html" target="_blank" rel="noopener" style="text-decoration:none;padding:6px 10px;font-size:12px">Selection Upgrades ↗</a>
+      <a class="btn" href="./analytics.json" target="_blank" rel="noopener" style="text-decoration:none;padding:6px 10px;font-size:12px">JSON ↗</a>
     </div>`;
 
-  el.innerHTML = navLinks + body + rankerHtml;
-  el.querySelectorAll('[data-epreset]').forEach(b => b.onclick = () => { enhPreset = b.dataset.epreset; LS.set('enhPreset', enhPreset); renderEnhanced(); });
-  el.querySelectorAll('[data-etopn]').forEach(b => b.onclick = () => { enhTopN = +b.dataset.etopn; LS.set('enhTopN', enhTopN); renderEnhanced(); });
+    const rankerHtml = ranked.length ? `
+      <div class="card" style="margin-top:14px">
+        <h3>Enhanced Multi-Factor Ranker <span class="r mute">winsorized z-scores · live from your board</span></h3>
+        <div class="chips" style="margin-bottom:10px">
+          ${Object.entries(ENH_PRESETS).map(([k, v]) => `<button class="chip ${enhPreset === k ? 'on' : ''}" data-epreset="${k}">${esc(v.label)}</button>`).join('')}
+          <span style="width:10px"></span>
+          ${[15, 30, 60, 120].map(n => `<button class="chip ${enhTopN === n ? 'on' : ''}" data-etopn="${n}">Top ${n}</button>`).join('')}
+        </div>
+        <div class="wrap"><table>
+          <thead><tr><th>#</th><th style="text-align:left">Stock</th><th>Price</th><th>1D</th><th>2D</th><th>5D</th><th>10D</th><th>30D</th><th>100D</th><th>vs200</th><th>OffHi</th><th>RS</th><th>Enh</th></tr></thead>
+          <tbody>${ranked.slice(0, enhTopN).map((r, i) => `
+            <tr data-s="${esc(r.sym)}">
+              <td class="mute">${i + 1}</td>
+              <td style="text-align:left"><span class="symb">${esc(r.sym)}</span>${r.q != null ? ` <span class="pill" style="font-size:10px;padding:1px 5px;border-radius:6px;background:${r.q >= 70 ? '#0a8f4f' : r.q >= 50 ? '#c4700a' : '#667085'};color:#fff">${Math.round(r.q)}</span>` : ''}
+                <a class="ext" href="https://www.tradingview.com/chart/?symbol=NSE:${encodeURIComponent(r.sym)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">TV</a>
+                <a class="ext" href="https://www.screener.in/company/${encodeURIComponent(r.sym)}/" target="_blank" rel="noopener" onclick="event.stopPropagation()">SC</a>
+                <small class="mute">₹${r.adv != null ? r.adv.toFixed(0) : '–'} Cr/day${r.roce != null ? ` · ROCE ${r.roce.toFixed(0)}%` : ''}${r.cfoNp != null ? ` · CFO/NP ${r.cfoNp.toFixed(1)}x` : ''}</small></td>
+              <td class="num">${r.price != null ? r.price.toFixed(2) : '–'}</td>
+              ${enhHeatCell(r.r1)}${enhHeatCell(r.r2)}${enhHeatCell(r.r5)}${enhHeatCell(r.r10)}${enhHeatCell(r.r30)}${enhHeatCell(r.r100)}${enhHeatCell(r.vs200)}${enhHeatCell(r.offHi)}
+              <td class="num" style="font-weight:700;color:${(r.rs || 0) >= 80 ? 'var(--up)' : 'inherit'}">${r.rs != null ? Math.round(r.rs) : '–'}</td>
+              <td class="num" style="font-weight:800;color:${r.enhScore >= 75 ? 'var(--up)' : r.enhScore >= 55 ? 'var(--ink)' : 'var(--mute)'}">${r.enhScore}</td>
+            </tr>`).join('')}</tbody>
+        </table></div>
+        <p class="hint" style="margin-top:8px">Click any stock row to open its full chart drawer. Missing quality scores shrink conservatively toward 45 with a CFO/NP cash-conversion adjustment. Weights: Mom ${Math.round(ENH_PRESETS[enhPreset].wMom*100)}% · Smooth/Near-High ${Math.round(ENH_PRESETS[enhPreset].wSmooth*100)}% · Volume ${Math.round(ENH_PRESETS[enhPreset].wFlow*100)}% · Quality ${Math.round(ENH_PRESETS[enhPreset].wQual*100)}%.</p>
+      </div>` : `<div class="card" style="margin-top:14px"><h3>Enhanced Multi-Factor Ranker</h3><p class="mute" style="font-size:13px">${D ? 'Open the <b>Lists</b> tab once to load your evening board CSVs — then come back here to re-rank with winsorized z-scores, quality shrinkage, cash-conversion adjustment, and live weight presets.' : 'Add your Upstox + GitHub tokens in <b>⚙︎</b> (stays only on this device) to unlock live prices, mini sparklines, and the interactive multi-factor stock ranker across your full NSE universe. Portfolio analytics above work immediately without tokens!'}</p></div>`;
+
+    const body = ENH_ERR
+      ? `<div class="card empty">Could not load analytics.json: ${esc(ENH_ERR)} <button class="btn" id="enhRetry" style="margin-left:8px">Retry</button></div>`
+      : !data
+        ? `<div class="card empty">Loading enhanced analytics…</div>`
+        : `
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px">
+        ${kpiCard('Final Blend Return', sfmt(blend['total_return_%'], '%'), (blend['total_return_%'] || 0) >= 0 ? 'up' : 'dn')}
+        ${kpiCard('Max Drawdown', fmt(blend['max_drawdown_%'], '%'))}
+        ${kpiCard('Ann. Volatility', fmt(blend['ann_vol_%'], '%'))}
+        ${kpiCard('Effective N (Final)', fmt(ov.effective_n))}
+        ${kpiCard('Overlapping Stocks', String((ov.overlapping || []).length), (ov.overlapping || []).length > 6 ? 'warn' : '')}
+        ${kpiCard('Health Audit', esc(hl.status || '?'), hl.errors ? 'dn' : hl.warnings ? 'warn' : 'up')}
+      </div>
+      <div class="card" style="margin-bottom:14px"><h3>Equity Curves (Indexed to 100) <span class="r mute">snapshot ${esc(data.generated || '')}</span></h3>${enhSvgChart(data.curves)}</div>
+      <div class="grid">
+        <div class="card c7"><h3>Portfolio Scoreboard</h3><div class="wrap"><table>
+          <thead><tr><th style="text-align:left">Portfolio</th><th>Days</th><th>Return</th><th>vs N500</th><th>Max DD</th><th>Hold</th></tr></thead>
+          <tbody>${ports.filter(p => p.metrics && p.metrics.trading_days).map(p => `<tr><td style="text-align:left"><b>${esc(p.id)}</b>${p.final ? ' <span class="chip on" style="padding:1px 5px;font-size:9.5px">FINAL</span>' : ''}</td><td>${p.metrics.trading_days}</td><td class="${(p.metrics['total_return_%'] || 0) >= 0 ? 'up' : 'dn'}"><b>${sfmt(p.metrics['total_return_%'], '%')}</b></td><td>${sfmt(p.metrics['excess_vs_nifty500_%'], '%')}</td><td>${fmt(p.metrics['max_drawdown_%'], '%')}</td><td>${p.holdings_count}</td></tr>`).join('')}</tbody>
+        </table></div></div>
+        <div class="card c5"><h3>Cross-Portfolio Overlap <span class="r mute">HHI ${fmt(ov.hhi)}</span></h3><div class="wrap"><table>
+          <thead><tr><th style="text-align:left">Symbol</th><th style="text-align:left">Held In</th><th>Est Wt</th></tr></thead>
+          <tbody>${(ov.overlapping || []).slice(0, 12).map(r => `<tr><td style="text-align:left"><b>${esc(r.symbol)}</b></td><td style="text-align:left" class="mute">${esc((r.books || []).join(', '))}</td><td class="num"><b>${Number(r['effective_weight_%'] || 0).toFixed(1)}%</b></td></tr>`).join('') || '<tr><td colspan="3" class="mute">No overlaps.</td></tr>'}</tbody>
+        </table></div></div>
+        <div class="card c6"><h3>Health Audit (${hl.errors || 0} err, ${hl.warnings || 0} warn)</h3>${(hl.findings || []).map(f => `<div class="al" style="font-size:12.5px"><b class="${f.level === 'ERROR' ? 'dn' : f.level === 'WARN' ? 'warn' : 'up'}">[${esc(f.level)}]</b> ${esc(f.area)}: ${esc(f.message)}</div>`).join('')}</div>
+        <div class="card c6"><h3>LTCG Tax Countdown (Open Final)</h3><div class="wrap"><table>
+          <thead><tr><th style="text-align:left">Stock</th><th>Book</th><th>Held</th><th>To LTCG</th></tr></thead>
+          <tbody>${tax.slice(0, 12).map(r => `<tr><td style="text-align:left"><b>${esc(r.symbol)}</b></td><td class="mute">${esc(r.portfolio)}</td><td>${r.days_held}d</td><td>${r.days_to_ltcg}d</td></tr>`).join('') || '<tr><td colspan="4" class="mute">No open positions.</td></tr>'}</tbody>
+        </table></div></div>
+      </div>`;
+
+    el.innerHTML = navLinks + body + rankerHtml;
+    const rb = $('enhRetry'); if (rb) rb.onclick = () => loadEnhancedAnalytics(true);
+    el.querySelectorAll('[data-epreset]').forEach(b => b.onclick = () => { enhPreset = b.dataset.epreset; LS.set('enhPreset', enhPreset); renderEnhanced(); });
+    el.querySelectorAll('[data-etopn]').forEach(b => b.onclick = () => { enhTopN = +b.dataset.etopn; LS.set('enhTopN', enhTopN); renderEnhanced(); });
+  } catch (e) {
+    el.innerHTML = `<div class="card empty">Enhanced tab error: ${esc(String(e.message || e))}</div>`;
+  }
 }
 
 // ───── shell ─────
