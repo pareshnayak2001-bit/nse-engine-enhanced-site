@@ -1,10 +1,14 @@
 {
- "updated_utc": "2026-12-20T18:24:48+00:00",
- "updated_ist": "2026-12-20 23:54 IST",
- "as_of": "2026-12-18",
+ "updated_utc": "2026-12-21T23:05:46+00:00",
+ "updated_ist": "2026-12-22 04:35 IST",
+ "as_of": "2026-12-21",
  "upstream_repo": "pareshnayak2001-bit/nse-engine",
  "ideal_count": 12,
- "eligible_count": 81,
+ "eligible_count": 77,
  "health_status": "WARN",
- "changed_files": []
+ "changed_files": [
+  "ideal_portfolio.json",
+  "analytics.json",
+  "analytics.html"
+ ]
 }
