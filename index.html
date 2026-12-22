@@ -3900,7 +3900,7 @@ function bindSize(sym) {
 }
 
 
-const APPV = 'v12.63+ · Super App v7';
+const APPV = 'v12.63+ · Super App v9';
 // Kite sends you back here after a basket (…?type=basket&status=…&request_token=…): say how it went and drop the token from the address
 (() => { const q = new URLSearchParams(location.search); if (!q.has('status') && !q.has('request_token')) return;
   const ok = q.get('status') === 'success'; history.replaceState(null, '', location.pathname + location.hash);
