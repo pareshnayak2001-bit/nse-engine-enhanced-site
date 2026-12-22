@@ -28,9 +28,11 @@ Hard safety gates:
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import math
 import os
+import re
 from typing import Any
 
 import numpy as np
@@ -68,12 +70,64 @@ def _fnum(val: Any, nd: int = 2) -> float | None:
         return None
 
 
+def _parse_pledge_pct(checks: Any) -> float | None:
+    """Extract numeric promoter pledge % from quality_score.csv `checks` string."""
+    txt = str(checks or '')
+    if not txt or txt.lower() == 'nan':
+        return None
+    for part in txt.split(';'):
+        if part.startswith('pledge|'):
+            fields = part.split('|')
+            if len(fields) < 3:
+                return None
+            detail = fields[2].strip()
+            if not detail or fields[1] == '-':
+                return None
+            m = re.search(r'([0-9]+(?:\.[0-9]+)?)\s*%', detail)
+            if m:
+                return float(m.group(1))
+            if 'none' in detail.lower() or 'nil' in detail.lower():
+                return 0.0
+    return None
+
+
+def _parse_days_to_results(badge: Any, as_of: str) -> int | None:
+    """Parse badges.csv `results` string (e.g. 'results 23 Dec') into calendar days from `as_of`."""
+    txt = str(badge or '').strip()
+    if not txt or txt.lower() == 'nan' or not as_of:
+        return None
+    m = re.search(r'(\d{1,2})\s+([A-Za-z]{3})', txt)
+    if not m:
+        return None
+    try:
+        ref = dt.date.fromisoformat(str(as_of)[:10])
+    except ValueError:
+        return None
+    day_s, mon_s = m.group(1), m.group(2).title()
+    for yr in (ref.year, ref.year + 1):
+        try:
+            cand = dt.datetime.strptime(f'{day_s} {mon_s} {yr}', '%d %b %Y').date()
+        except ValueError:
+            return None
+        delta = (cand - ref).days
+        if -2 <= delta <= 180:
+            return delta
+    return None
+
+
 def _clip_num(s: pd.Series, lo: float, hi: float) -> pd.Series:
     return pd.to_numeric(s, errors='coerce').clip(lower=lo, upper=hi)
 
 
-def build_universe_scores(state_dir: str, *, min_turnover_cr: float = 10.0, min_qscore: float = 65.0, min_cfo_np: float = 0.65) -> tuple[pd.DataFrame, dict[str, Any]]:
-    """Load engine state CSVs, apply hard safety gates, and score eligible stocks with 5-factor model."""
+def build_universe_scores(
+    state_dir: str,
+    *,
+    min_turnover_cr: float = 10.0,
+    min_qscore: float = 65.0,
+    min_cfo_np: float = 0.65,
+    max_pledge_pct: float = 15.0,
+) -> tuple[pd.DataFrame, dict[str, Any]]:
+    """Load engine state CSVs, apply hard safety & forensic gates, and score eligible stocks with 5-factor model."""
     ub = _read_csv(state_dir, 'universe_board.csv')
     if ub.empty:
         raise FileNotFoundError(f'universe_board.csv not found or empty in {state_dir}')
@@ -85,28 +139,50 @@ def build_universe_scores(state_dir: str, *, min_turnover_cr: float = 10.0, min_
     sl = _read_csv(state_dir, 'strong_list.csv').set_index('symbol') if not _read_csv(state_dir, 'strong_list.csv').empty else pd.DataFrame()
     vd = _read_csv(state_dir, 'verdicts.csv').set_index('symbol') if not _read_csv(state_dir, 'verdicts.csv').empty else pd.DataFrame()
     rr = _read_csv(state_dir, 'rerating.csv').set_index('symbol') if not _read_csv(state_dir, 'rerating.csv').empty else pd.DataFrame()
+    sc = _read_csv(state_dir, 'stock_checks.csv').set_index('symbol') if not _read_csv(state_dir, 'stock_checks.csv').empty else pd.DataFrame()
 
+    as_of = str(ub['date'].iloc[0]) if 'date' in ub.columns else ''
     df = ub.copy()
     for col in ('close', 'cr_day', 'age', 'rs', 'r100', 'r30', 'r10', 'vs200', 'vs50', 'off_high', 'up200'):
         df[col] = pd.to_numeric(df[col], errors='coerce') if col in df.columns else np.nan
 
-    # Merge fundamentals, quality, badges, and signal tables
+    # Merge fundamentals, quality, badges, forensic columns, and signal tables
+    fa_num_cols = (
+        'roce', 'roe', 'eps_g', 'qp_g', 'pg3', 'sg3', 'cfo_np', 'de', 'pe', 'prom', 'prom_chg', 'mcap',
+        'debtor_days', 'debtor_days_prev', 'ccc', 'ccc_prev', 'opm_q', 'opm_q_prev',
+        'fcf_neg', 'fcf_yrs', 'eqcap_raises',
+    )
     if not fa.empty:
-        for col in ('roce', 'roe', 'eps_g', 'qp_g', 'pg3', 'sg3', 'cfo_np', 'de', 'pe', 'prom', 'prom_chg', 'ind_broad', 'mcap'):
+        for col in (*fa_num_cols, 'ind_broad'):
             df[col] = df['symbol'].map(fa[col]) if col in fa.columns else np.nan
     else:
-        for col in ('roce', 'roe', 'eps_g', 'qp_g', 'pg3', 'sg3', 'cfo_np', 'de', 'pe', 'prom', 'prom_chg', 'ind_broad', 'mcap'):
+        for col in (*fa_num_cols, 'ind_broad'):
             df[col] = np.nan
 
-    for col in ('roce', 'roe', 'eps_g', 'qp_g', 'pg3', 'sg3', 'cfo_np', 'de', 'pe', 'prom', 'prom_chg', 'mcap'):
+    for col in fa_num_cols:
         df[col] = pd.to_numeric(df[col], errors='coerce')
+
+    df['dd_chg'] = df['debtor_days'] - df['debtor_days_prev']
+    df['ccc_chg'] = df['ccc'] - df['ccc_prev']
+    df['opm_chg'] = df['opm_q'] - df['opm_q_prev']
 
     df['qscore'] = pd.to_numeric(df['symbol'].map(qs['score']), errors='coerce') if not qs.empty else np.nan
     df['qband'] = df['symbol'].map(qs['band']).fillna('') if (not qs.empty and 'band' in qs.columns) else ''
     df['ai_note'] = df['symbol'].map(qs['ai_why']).fillna('') if (not qs.empty and 'ai_why' in qs.columns) else ''
+    df['pledge_pct'] = (
+        df['symbol'].map(qs['checks']).map(_parse_pledge_pct)
+        if (not qs.empty and 'checks' in qs.columns)
+        else np.nan
+    )
+    df['pledge_filings_90d'] = (
+        pd.to_numeric(df['symbol'].map(sc['pledge_filings_90d']), errors='coerce').fillna(0.0)
+        if (not sc.empty and 'pledge_filings_90d' in sc.columns)
+        else 0.0
+    )
 
     df['asm'] = df['symbol'].map(bdg['asm']).fillna('') if (not bdg.empty and 'asm' in bdg.columns) else ''
     df['results_badge'] = df['symbol'].map(bdg['results']).fillna('') if (not bdg.empty and 'results' in bdg.columns) else ''
+    df['days_to_results'] = df['results_badge'].map(lambda b: _parse_days_to_results(b, as_of))
 
     df['tight_status'] = df['symbol'].map(ts['status']).fillna('') if (not ts.empty and 'status' in ts.columns) else ''
     df['tight_pivot'] = pd.to_numeric(df['symbol'].map(ts['pivot']), errors='coerce') if (not ts.empty and 'pivot' in ts.columns) else np.nan
@@ -127,7 +203,7 @@ def build_universe_scores(state_dir: str, *, min_turnover_cr: float = 10.0, min_
     earn_ok = (df['eps_g'].fillna(-999) > 0) | (df['qp_g'].fillna(-999) > 10)
     pe_ok = df['pe'].notna() & (df['pe'] > 0) & (df['pe'] <= 160)
 
-    elig = df[
+    base_mask = (
         (df['close'] >= 50.0)
         & (df['cr_day'] >= min_turnover_cr)
         & (df['age'] >= 126)
@@ -142,10 +218,36 @@ def build_universe_scores(state_dir: str, *, min_turnover_cr: float = 10.0, min_
         & prom_ok
         & earn_ok
         & pe_ok
-    ].copy()
+    )
+
+    # Forensic & governance hard gates (applied after base gates so we can audit exact drops)
+    bad_pledge = df['pledge_pct'].notna() & (df['pledge_pct'] > max_pledge_pct)
+    bad_receiv = (~is_fin) & df['debtor_days'].notna() & df['dd_chg'].notna() & (df['debtor_days'] > 120.0) & (df['dd_chg'] >= 30.0)
+    bad_ccc = (~is_fin) & df['ccc'].notna() & df['ccc_chg'].notna() & (df['ccc'] > 120.0) & (df['ccc_chg'] >= 60.0)
+    bad_opm = df['opm_q_prev'].notna() & df['opm_chg'].notna() & (df['opm_q_prev'] > 0.0) & (df['opm_chg'] <= -6.0)
+    bad_fcf_burn = (~is_fin) & (df['fcf_yrs'].fillna(0) >= 4) & (df['fcf_neg'].fillna(0) >= 4) & (df['cfo_np'].fillna(0) < 0.85)
+    bad_dilution = df['eqcap_raises'].fillna(0) >= 4
+
+    forensic_bad = bad_pledge | bad_receiv | bad_ccc | bad_opm | bad_fcf_burn | bad_dilution
+    forensic_filtered = {
+        'pledge': int((base_mask & bad_pledge).sum()),
+        'receivables': int((base_mask & bad_receiv).sum()),
+        'ccc': int((base_mask & bad_ccc).sum()),
+        'opm_drop': int((base_mask & bad_opm).sum()),
+        'fcf_burn': int((base_mask & bad_fcf_burn).sum()),
+        'dilution': int((base_mask & bad_dilution).sum()),
+        'total_blocked': int((base_mask & forensic_bad).sum()),
+    }
+
+    elig = df[base_mask & (~forensic_bad)].copy()
 
     if elig.empty:
-        return elig, {'as_of': str(ub['date'].iloc[0]) if 'date' in ub.columns else '', 'universe_count': len(df), 'eligible_count': 0}
+        return elig, {
+            'as_of': as_of,
+            'universe_count': len(df),
+            'eligible_count': 0,
+            'forensic_filtered': forensic_filtered,
+        }
 
     # 1) Quality & Moat (30%): quality_score + effective ROCE/ROE + cash conversion
     eff_roc = elig['roce'].where(~elig['is_fin'], elig['roe'])
@@ -202,10 +304,11 @@ def build_universe_scores(state_dir: str, *, min_turnover_cr: float = 10.0, min_
     )
     elig = elig.sort_values('score_ideal', ascending=False)
     meta = {
-        'as_of': str(ub['date'].iloc[0]) if 'date' in ub.columns else '',
+        'as_of': as_of,
         'universe_count': int(len(df)),
         'eligible_count': int(len(elig)),
         'weights': w,
+        'forensic_filtered': forensic_filtered,
         'gates': {
             'min_price': 50.0,
             'min_turnover_cr': min_turnover_cr,
@@ -218,6 +321,9 @@ def build_universe_scores(state_dir: str, *, min_turnover_cr: float = 10.0, min_
             'min_cfo_np': min_cfo_np,
             'max_de': 1.2,
             'prom_chg_gt': -1.0,
+            'max_pledge_pct': max_pledge_pct,
+            'max_eqcap_raises': 3,
+            'max_opm_drop_pts': 6.0,
             'exclude_asm': True,
             'max_per_sector': 2,
         },
@@ -261,29 +367,97 @@ def _build_note(r: pd.Series, role: str) -> str:
     return ' · '.join(bits) if bits else f"Q-score {int(r['qscore'])}"
 
 
-def _build_stock_dict(r: pd.Series, role: str, weight: float, exits: dict[str, float]) -> dict[str, Any]:
+def _build_forensic_flags(r: pd.Series) -> list[str]:
+    """Build concise caution tags for metrics that pass hard gates but deserve watching."""
+    flags: list[str] = []
+    pl = _fnum(r.get('pledge_pct'), 1)
+    if pl is not None and pl > 2.0:
+        flags.append(f'Pledge {pl:.1f}%')
+    pf90 = _fnum(r.get('pledge_filings_90d'), 0)
+    if pf90 is not None and pf90 > 0:
+        flags.append(f'{int(pf90)} pledge filing(s) 90d')
+    is_fin = bool(r.get('is_fin'))
+    dd_chg = _fnum(r.get('dd_chg'), 0)
+    if not is_fin and dd_chg is not None and dd_chg >= 20:
+        flags.append(f'Debtor days +{int(dd_chg)}d')
+    opm_chg = _fnum(r.get('opm_chg'), 1)
+    if opm_chg is not None and opm_chg <= -3.0:
+        flags.append(f'OPM {opm_chg:+.1f} pts')
+    fcf_n = _fnum(r.get('fcf_neg'), 0)
+    fcf_y = _fnum(r.get('fcf_yrs'), 0)
+    if not is_fin and fcf_y is not None and fcf_y >= 4 and fcf_n is not None and fcf_n >= 4:
+        flags.append(f'FCF neg {int(fcf_n)}/{int(fcf_y)}y')
+    eqr = _fnum(r.get('eqcap_raises'), 0)
+    if eqr is not None and eqr >= 3:
+        flags.append(f'Dilution {int(eqr)}×')
+    dtr = _fnum(r.get('days_to_results'), 0)
+    if dtr is not None and 0 <= dtr <= 3:
+        flags.append(f'Results in {int(dtr)}d — hold buy')
+    return flags
+
+
+def _build_stock_dict(
+    r: pd.Series,
+    role: str,
+    weight: float,
+    exits: dict[str, float],
+    ohlc_stops: dict[str, dict] | None = None,
+) -> dict[str, Any]:
     sym = str(r['symbol'])
     cl = _fnum(r.get('close'), 2)
-    ex = exits.get(sym)
+    eng_ex = exits.get(sym)
+    ohlc = (ohlc_stops or {}).get(sym) or {}
+    st_lvl = _fnum(ohlc.get('st_level'), 2)
+    st_up = ohlc.get('st_up')
+    st_week_end = ohlc.get('st_week_end')
+    atr14_pct = _fnum(ohlc.get('atr14_pct'), 2)
+    atr_stop_raw = _fnum(ohlc.get('atr_stop'), 2)
+
+    # Best valid weekly SuperTrend(10,3) stop (prefer live OHLC when bullish & below close, else engine holdings)
+    weekly_st_px: float | None = None
+    weekly_st_src = ''
+    if st_up is True and st_lvl is not None and cl and 0 < st_lvl < cl:
+        weekly_st_px = st_lvl
+        weekly_st_src = 'ohlc_weekly_st'
+    elif eng_ex is not None and cl and 0 < eng_ex < cl:
+        weekly_st_px = round(eng_ex, 2)
+        weekly_st_src = 'engine_weekly_st'
+
     ts_stop = _fnum(r.get('tight_stop'), 2)
     ts_stat = str(r.get('tight_status') or '')
     ts_piv = _fnum(r.get('tight_pivot'), 2)
+    has_valid_tight = ts_stat in ('FORMING', 'READY', 'BREAKOUT') and ts_stop is not None and cl and 0.70 * cl <= ts_stop < cl
 
-    if ex is not None:
-        stop_type = 'Weekly SuperTrend(10,3)'
-        stop_px = round(ex, 2)
-        stop_pct = round((stop_px / cl - 1.0) * 100.0, 1) if cl else None
-    elif ts_stat in ('FORMING', 'READY', 'BREAKOUT') and ts_stop is not None and cl and 0.70 * cl <= ts_stop < cl:
+    if has_valid_tight and (weekly_st_px is None or ts_stop > weekly_st_px):
         stop_type = f'Tight-base stop ({ts_stat})' + (f' · pivot ₹{ts_piv:,.2f}' if ts_piv else '')
         stop_px = round(ts_stop, 2)
+        stop_pct = round((stop_px / cl - 1.0) * 100.0, 1) if cl else None
+        stop_src = 'tight_base'
+    elif weekly_st_px is not None:
+        stop_type = 'Weekly SuperTrend(10,3)' + (f' · wk {st_week_end}' if (weekly_st_src == 'ohlc_weekly_st' and st_week_end) else '')
+        stop_px = round(weekly_st_px, 2)
+        stop_pct = round((stop_px / cl - 1.0) * 100.0, 1) if cl else None
+        stop_src = weekly_st_src
+    elif atr_stop_raw is not None and cl and cl > 0:
+        # Volatility-adjusted ATR(14)×3.0 fallback clamped to [-22%, -8%]
+        lo_px, hi_px = cl * 0.78, cl * 0.92
+        stop_px = round(min(max(atr_stop_raw, lo_px), hi_px), 2)
         stop_pct = round((stop_px / cl - 1.0) * 100.0, 1)
+        stop_type = f'ATR(14)×3 stop (vol {atr14_pct:.1f}%)' if atr14_pct is not None else 'ATR(14)×3 stop'
+        if st_up is False:
+            stop_type += ' · ST bearish'
+        stop_src = 'ohlc_atr14'
     else:
         stop_type = 'Initial hard stop (-17% until weekly ST)'
         stop_px = round(cl * 0.83, 2) if cl else None
         stop_pct = -17.0
+        stop_src = 'fallback_17'
 
     adv_cr = _fnum(r.get('cr_day'), 1)
     max_order_1pct_rs = round(adv_cr * 1e7 * 0.01, 0) if adv_cr is not None and adv_cr > 0 else None
+    dtr_raw = _fnum(r.get('days_to_results'), 0)
+    dtr = int(dtr_raw) if dtr_raw is not None else None
+    earnings_soon = bool(dtr is not None and 0 <= dtr <= 3)
 
     return {
         'sym': sym,
@@ -301,10 +475,17 @@ def _build_stock_dict(r: pd.Series, role: str, weight: float, exits: dict[str, f
         'close': cl,
         'exit_px': stop_px,
         'exit_type': stop_type,
+        'stop_src': stop_src,
+        'st_level': st_lvl,
+        'st_up': st_up,
+        'st_week_end': st_week_end,
+        'atr14_%': atr14_pct,
         'risk_%': stop_pct,
         'pivot': ts_piv,
         'tight_status': ts_stat,
         'results_badge': str(r.get('results_badge') or ''),
+        'days_to_results': dtr,
+        'earnings_soon': earnings_soon,
         'max_order_1pct_rs': max_order_1pct_rs,
         'rs': _fnum(r.get('rs'), 0),
         'r30': _fnum(r.get('r30'), 1),
@@ -322,6 +503,15 @@ def _build_stock_dict(r: pd.Series, role: str, weight: float, exits: dict[str, f
         'pe': _fnum(r.get('pe'), 1),
         'peg': _fnum(r.get('peg'), 2),
         'prom_chg': _fnum(r.get('prom_chg'), 2),
+        'pledge_%': _fnum(r.get('pledge_pct'), 1),
+        'debtor_days': _fnum(r.get('debtor_days'), 0),
+        'dd_chg': _fnum(r.get('dd_chg'), 0),
+        'ccc': _fnum(r.get('ccc'), 0),
+        'opm_chg': _fnum(r.get('opm_chg'), 1),
+        'fcf_neg': _fnum(r.get('fcf_neg'), 0),
+        'fcf_yrs': _fnum(r.get('fcf_yrs'), 0),
+        'eqcap_raises': _fnum(r.get('eqcap_raises'), 0),
+        'forensic_flags': _build_forensic_flags(r),
         'ai_note': str(r.get('ai_note') or ''),
     }
 
@@ -419,15 +609,35 @@ def _build_action_queue(
                 'detail': f'Close ₹{cl:,.2f} · pivot ₹{piv:,.2f} ({(piv / cl - 1) * 100:+.1f}% away)',
             })
 
-        # Upcoming results badge
+        # Upcoming results badge (elevate severity within 3 trading days)
         rb = str(s.get('results_badge') or '').strip()
-        if rb and rb.lower() != 'nan':
+        dtr = s.get('days_to_results')
+        if s.get('earnings_soon'):
+            items.append({
+                'severity': 'HIGH',
+                'kind': 'RESULTS_IMMINENT',
+                'sym': sym,
+                'title': f'Hold buy — results in {dtr}d ({sym})',
+                'detail': rb or f'Earnings within {dtr} day(s); wait for post-results reaction',
+            })
+        elif rb and rb.lower() != 'nan':
             items.append({
                 'severity': 'MED',
                 'kind': 'RESULTS_SOON',
                 'sym': sym,
                 'title': f'Results soon ({sym})',
                 'detail': rb,
+            })
+
+        # Bearish weekly SuperTrend alert from live OHLC
+        if s.get('st_up') is False:
+            items.append({
+                'severity': 'HIGH',
+                'kind': 'ST_BEARISH',
+                'sym': sym,
+                'title': f'Weekly ST bearish ({sym})',
+                'detail': f'OHLC weekly ST flipped down (level ₹{s.get("st_level"):,.2f}); using {s.get("exit_type", "ATR stop")}'
+                if s.get('st_level') else f'OHLC weekly ST bearish; using {s.get("exit_type", "ATR stop")}',
             })
 
     # Also check held final stocks NOT in Ideal 12 for stop hits/near or results
@@ -506,6 +716,21 @@ def _assign_weights(selected: list[pd.Series]) -> list[float]:
     return wts
 
 
+def _summarize_stops(items: list[dict[str, Any]]) -> dict[str, int]:
+    counts = {'weekly_st': 0, 'tight_base': 0, 'atr14': 0, 'fallback_17': 0}
+    for s in items:
+        src = str(s.get('stop_src') or '')
+        if src in ('ohlc_weekly_st', 'engine_weekly_st'):
+            counts['weekly_st'] += 1
+        elif src == 'tight_base':
+            counts['tight_base'] += 1
+        elif src == 'ohlc_atr14':
+            counts['atr14'] += 1
+        else:
+            counts['fallback_17'] += 1
+    return counts
+
+
 def generate_ideal_portfolio(
     state_dir: str | None = None,
     *,
@@ -514,6 +739,8 @@ def generate_ideal_portfolio(
     min_turnover_cr: float = 10.0,
     min_qscore: float = 65.0,
     min_cfo_np: float = 0.65,
+    max_pledge_pct: float = 15.0,
+    ohlc_stops: dict[str, dict] | None = None,
 ) -> dict[str, Any]:
     state_dir = state_dir or os.path.join(core.HERE, 'state')
     elig, meta = build_universe_scores(
@@ -521,6 +748,7 @@ def generate_ideal_portfolio(
         min_turnover_cr=min_turnover_cr,
         min_qscore=min_qscore,
         min_cfo_np=min_cfo_np,
+        max_pledge_pct=max_pledge_pct,
     )
     books_of, exits = _collect_final_holdings(state_dir)
 
@@ -543,18 +771,22 @@ def generate_ideal_portfolio(
 
     wts = _assign_weights(selected)
     stocks = [
-        _build_stock_dict(r, 'KEEP' if str(r['symbol']) in books_of else 'UPGRADE', w, exits)
+        _build_stock_dict(r, 'KEEP' if str(r['symbol']) in books_of else 'UPGRADE', w, exits, ohlc_stops=ohlc_stops)
         for r, w in zip(selected, wts, strict=True)
     ]
     rp_wts = _assign_risk_parity_weights(stocks, max_weight=11.0)
     for s, rw in zip(stocks, rp_wts, strict=True):
         s['rp_weight_%'] = rw
-    backup_list = [_build_stock_dict(r, 'BACKUP', 0.0, exits) for r in backups]
+    backup_list = [_build_stock_dict(r, 'BACKUP', 0.0, exits, ohlc_stops=ohlc_stops) for r in backups]
     # Export top-35 eligible candidates so the app's live weight sliders can re-rank instantaneously
     pool_list = [
-        _build_stock_dict(r, 'KEEP' if str(r['symbol']) in books_of else 'UPGRADE', 0.0, exits)
+        _build_stock_dict(r, 'KEEP' if str(r['symbol']) in books_of else 'UPGRADE', 0.0, exits, ohlc_stops=ohlc_stops)
         for _, r in elig.head(35).iterrows()
     ]
+    meta['stop_coverage'] = {
+        'top': _summarize_stops(stocks),
+        'pool': _summarize_stops(pool_list),
+    }
 
     # Automatic audit of current final holdings with red flags
     ub = _read_csv(state_dir, 'universe_board.csv').set_index('symbol') if not _read_csv(state_dir, 'universe_board.csv').empty else pd.DataFrame()

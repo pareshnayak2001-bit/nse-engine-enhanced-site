@@ -5133,8 +5133,8 @@ function renderIdeal() {
       ${kpi('Avg Quality Score', avgQ.toFixed(0), 'up', 'All ≥ 65 · CFO/NP ≥ 0.65×')}
       ${kpi('Avg Relative Strength', avgRS.toFixed(0), 'up', 'Near 52-week highs')}
       ${kpi('Portfolio Stop Risk', `${totalRiskPct.toFixed(1)}%`, 'warn', `${fmtInr(totalRiskRs)} (${idealSizeMode === 'rp' ? 'Risk-Parity' : 'GARP Wt'})`)}
-      ${kpi('Max Single Position', `≤ ${maxWt.toFixed(1)}%`, '', 'De-overlapped cap')}
-      ${kpi('Market Rule', `${m['equity_exposure_%'] || 100}% EQ`, 'up', 'GOLDBEES if breadth <40%')}
+      ${kpi('Exact Stops', (() => { const sc = ((D0.model || {}).stop_coverage || {}).top || {}; const exact = (sc.weekly_st || 0) + (sc.tight_base || 0) + (sc.atr14 || 0); return stocks.length ? `${exact}/${stocks.length}` : '–'; })(), 'up', (() => { const sc = ((D0.model || {}).stop_coverage || {}).top || {}; return `ST ${sc.weekly_st || 0} · Tight ${sc.tight_base || 0} · ATR ${sc.atr14 || 0}`; })())}
+      ${kpi('Forensic Blocked', String(((D0.model || {}).forensic_filtered || {}).total_blocked || 0), 'warn', (() => { const ff = (D0.model || {}).forensic_filtered || {}; const p = []; if (ff.pledge) p.push(`${ff.pledge} pledge`); if (ff.opm_drop) p.push(`${ff.opm_drop} OPM`); if (ff.receivables) p.push(`${ff.receivables} DD`); if (ff.ccc) p.push(`${ff.ccc} CCC`); if (ff.fcf_burn) p.push(`${ff.fcf_burn} FCF`); if (ff.dilution) p.push(`${ff.dilution} dil`); return p.length ? p.join(' · ') : 'Pledge ≤15% · clean WC'; })())}
     </div>`;
 
     const sizer = `<div class="card" style="margin-bottom:14px">
@@ -5169,6 +5169,19 @@ function renderIdeal() {
       </div>
     </div>`;
 
+    const fBar = (lbl, z, col) => {
+      const zv = Number(z);
+      if (!Number.isFinite(zv)) return '';
+      const pct = Math.max(8, Math.min(100, Math.round((zv + 2.0) / 4.0 * 100)));
+      return `<span title="${lbl} z-score: ${zv >= 0 ? '+' : ''}${zv.toFixed(2)}" style="display:inline-flex;align-items:center;gap:3px;font-size:9.5px;color:var(--mute)"><b style="color:${col};font-weight:700">${lbl}</b><span style="width:26px;height:5px;background:var(--chip);border-radius:3px;overflow:hidden;display:inline-block"><i style="display:block;width:${pct}%;height:100%;background:${col};border-radius:3px"></i></span></span>`;
+    };
+    const stopTag = s => {
+      if (s.stop_src === 'ohlc_weekly_st' || s.stop_src === 'engine_weekly_st') return 'ST(10,3)';
+      if (s.stop_src === 'tight_base') return 'tight';
+      if (s.stop_src === 'ohlc_atr14') return 'ATR×3';
+      return '−17%';
+    };
+
     const tableRows = shown.map((s, i) => {
       const lp = livePx(s.sym), px = lp || s.close;
       const wt = wtOf(s);
@@ -5177,20 +5190,25 @@ function renderIdeal() {
       const dist = (px && s.exit_px) ? ((s.exit_px / px - 1) * 100) : s['risk_%'];
       const riskRs = alloc * (Math.abs(dist || 0) / 100);
       const liqWarn = s.max_order_1pct_rs && alloc > s.max_order_1pct_rs;
+      const fflags = Array.isArray(s.forensic_flags) ? s.forensic_flags : [];
       const badgeCol = s.role === 'KEEP' ? '#0f766e' : '#2563eb';
       const qCol = (s.qscore || 0) >= 85 ? '#0a8f4f' : '#c4700a';
+      const bars = `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:3px">${fBar('Q', s.z_quality, '#0a8f4f')}${fBar('M', s.z_momentum, '#2f6bff')}${fBar('G', s.z_growth, '#7c3aed')}${fBar('V', s.z_valuation, '#c4700a')}${fBar('C', s.z_confirm, '#0f766e')}</div>`;
+      const fChips = fflags.length ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:3px">${fflags.map(fl => `<span style="font-size:9.5px;padding:0 5px;border-radius:4px;background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn);font-weight:600">⚠ ${esc(fl)}</span>`).join('')}</div>` : '';
       return `<tr data-s="${esc(s.sym)}">
         <td class="mute">${i + 1}</td>
         <td style="text-align:left">
           <span class="symb">${esc(s.sym)}</span>
           <span style="display:inline-block;margin-left:4px;font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:5px;background:${badgeCol};color:#fff">${esc(s.role)}</span>
+          ${s.earnings_soon ? `<span title="Earnings in ${esc(String(s.days_to_results))}d — consider waiting post-results" style="margin-left:4px;font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:5px;background:color-mix(in srgb,var(--dn) 16%,transparent);color:var(--dn)">⏳ ${esc(String(s.days_to_results))}d</span>` : ''}
           ${liqWarn ? '<span title="Order >1% of 20-day median daily traded value" style="margin-left:4px;color:var(--warn);font-size:11px">⚠ liq</span>' : ''}
           <span class="lks"><a href="https://www.tradingview.com/chart/?symbol=NSE:${encodeURIComponent(s.sym)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">TV</a><a href="https://www.screener.in/company/${encodeURIComponent(s.sym)}/" target="_blank" rel="noopener" onclick="event.stopPropagation()">SC</a></span>
           <small class="mute" style="display:block">${esc(s.sector)} · ${esc(s.note)}</small>
+          ${bars}${fChips}
         </td>
         <td class="num"><b>${px ? px.toFixed(2) : '–'}</b>${lp ? '<small class="up" style="display:block">LIVE</small>' : ''}</td>
         <td class="num"><b>${wt.toFixed(1)}%</b><small class="mute" style="display:block">${fmtInr(alloc)} · ${qty} sh</small></td>
-        <td class="num" title="${esc(s.exit_type || '')}"><b class="dn">${s.exit_px ? '₹' + s.exit_px.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '–'}</b><small class="mute" style="display:block">${dist != null ? dist.toFixed(1) + '%' : '–'} (${fmtInr(riskRs)})${s.exit_type && s.exit_type.includes('Tight-base') ? ' · tight' : ''}</small></td>
+        <td class="num" title="${esc(s.exit_type || '')}"><b class="dn">${s.exit_px ? '₹' + s.exit_px.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '–'}</b><small class="mute" style="display:block">${dist != null ? dist.toFixed(1) + '%' : '–'} (${fmtInr(riskRs)}) · ${esc(stopTag(s))}</small></td>
         <td class="num"><span style="display:inline-block;padding:2px 6px;border-radius:6px;font-size:11px;font-weight:700;background:${qCol};color:#fff">${s.qscore || '–'}</span></td>
         <td class="num" style="font-weight:700;color:var(--up)">${s.rs || '–'}</td>
         <td class="num hide-s">${s.roce != null ? s.roce.toFixed(1) + '%' : '–'}</td>
@@ -5213,11 +5231,12 @@ function renderIdeal() {
         <tbody>${tableRows}</tbody>
       </table></div>
       ${bks.length ? `<div class="hint" style="margin-top:8px"><b>Auto backups:</b> ${bks.map(b => `${esc(b.sym)} (₹${b.close}, Q ${b.qscore}, RS ${b.rs}, PE ${b.pe}, score ${b.score_ideal != null ? b.score_ideal.toFixed(2) : '–'})`).join(' · ')}</div>` : ''}
-      <div class="hint" style="margin-top:4px"><b>Sizing mode:</b> ${idealSizeMode === 'rp' ? 'Risk-Parity (vol-adjusted inverse stop)' : 'GARP Weight (valuation-tilted)'}${customW ? ' · <b>custom slider weights active</b>' : ''}. ⚠ liq marks orders &gt;1% of 20-day median daily traded value.</div>
+      <div class="hint" style="margin-top:4px"><b>Factor bars:</b> Q=Quality · M=Momentum · G=Growth · V=Valuation · C=Confirm (hover bar for exact z-score). <b>Sizing mode:</b> ${idealSizeMode === 'rp' ? 'Risk-Parity (vol-adjusted inverse stop)' : 'GARP Weight (valuation-tilted)'}${customW ? ' · <b>custom slider weights active</b>' : ''}. ⚠ liq marks orders &gt;1% of 20-day median daily traded value.</div>
     </div>`;
 
     // Rebalance Diff Calculator (My Holdings vs Ideal 12)
     let estTurnover = 0;
+    const kiteOrders = [];
     const rebalRows = stocks.map(s => {
       const px = livePx(s.sym) || s.close || 0;
       const targetQty = px > 0 ? Math.floor((idealCap * wtOf(s) / 100) / px) : 0;
@@ -5226,6 +5245,17 @@ function renderIdeal() {
       const deltaRs = diff * px;
       if (Math.abs(deltaRs) > px) estTurnover += Math.abs(deltaRs);
       const act = diff > 0 ? (curQty === 0 ? 'BUY' : 'ADD') : (diff < 0 ? 'TRIM' : 'HOLD');
+      if (diff !== 0) {
+        kiteOrders.push({
+          exchange: 'NSE',
+          tradingsymbol: s.sym,
+          transaction_type: diff > 0 ? 'BUY' : 'SELL',
+          quantity: Math.abs(diff),
+          product: 'CNC',
+          order_type: 'LIMIT',
+          price: px > 0 ? Number(px.toFixed(2)) : 0,
+        });
+      }
       const actCol = act === 'BUY' || act === 'ADD' ? 'var(--up)' : (act === 'TRIM' ? 'var(--warn)' : 'var(--mute)');
       return `<tr>
         <td style="text-align:left"><b>${esc(s.sym)}</b></td>
@@ -5243,8 +5273,12 @@ function renderIdeal() {
         <tbody>${rebalRows}</tbody>
       </table></div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;flex-wrap:wrap;gap:8px">
-        <span class="hint">Saved automatically on this device. Total order turnover: <b>${fmtInr(estTurnover)}</b>.</span>
-        <button class="btn" id="idealClearHold" style="padding:5px 10px;font-size:12px">Clear My Shares</button>
+        <span class="hint">Saved automatically on this device. Total order turnover: <b>${fmtInr(estTurnover)}</b> · <b>${kiteOrders.length}</b> actionable order(s).</span>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          <button class="btn" id="idealKiteCsv" style="padding:5px 10px;font-size:12px" ${kiteOrders.length ? '' : 'disabled'}>⬇ Kite Basket CSV</button>
+          <button class="btn" id="idealCopyOrders" style="padding:5px 10px;font-size:12px" ${kiteOrders.length ? '' : 'disabled'}>Copy Orders</button>
+          <button class="btn" id="idealClearHold" style="padding:5px 10px;font-size:12px">Clear My Shares</button>
+        </div>
       </div>
     </div>`;
 
@@ -5278,6 +5312,33 @@ function renderIdeal() {
     const wIn = $('idealWIn'); if (wIn) wIn.onchange = () => { idealWealth = Math.max(10000, Number(wIn.value) || 2500000); LS.set('idealWealth', idealWealth); renderIdeal(); };
     const wRes = $('idealWReset'); if (wRes) wRes.onclick = () => { idealWeights = { ...IDEAL_DEF_W }; LS.set('idealWeights', idealWeights); renderIdeal(); };
     const cHld = $('idealClearHold'); if (cHld) cHld.onclick = () => { idealMyHold = {}; LS.set('idealMyHold', idealMyHold); renderIdeal(); };
+    const kCsv = $('idealKiteCsv');
+    if (kCsv) kCsv.onclick = () => {
+      if (!kiteOrders.length) return;
+      const hdrLine = 'exchange,tradingsymbol,transaction_type,quantity,product,order_type,price';
+      const csvLines = [hdrLine, ...kiteOrders.map(o => `${o.exchange},${o.tradingsymbol},${o.transaction_type},${o.quantity},${o.product},${o.order_type},${o.price}`)];
+      const blob = new Blob([csvLines.join('\n') + '\n'], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `live-market-plus-kite-basket-${D0.as_of || 'latest'}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast(`Downloaded ${kiteOrders.length} Kite basket order(s)`);
+    };
+    const cpOrd = $('idealCopyOrders');
+    if (cpOrd) cpOrd.onclick = async () => {
+      if (!kiteOrders.length) return;
+      const txt = kiteOrders.map(o => `${o.transaction_type} ${o.quantity} ${o.tradingsymbol} @ ₹${o.price} (${o.product} ${o.order_type})`).join('\n');
+      try {
+        await navigator.clipboard.writeText(txt);
+        toast(`Copied ${kiteOrders.length} order(s) to clipboard`);
+      } catch (_) {
+        toast('Clipboard unavailable — use Kite Basket CSV');
+      }
+    };
     el.querySelectorAll('[data-ifilt]').forEach(b => b.onclick = () => { idealFilter = b.dataset.ifilt; LS.set('idealFilter', idealFilter); renderIdeal(); });
     el.querySelectorAll('[data-ismode]').forEach(b => b.onclick = () => { idealSizeMode = b.dataset.ismode; LS.set('idealSizeMode', idealSizeMode); renderIdeal(); });
     el.querySelectorAll('[data-iw]').forEach(inp => inp.onchange = () => { idealWeights[inp.dataset.iw] = Number(inp.value); LS.set('idealWeights', idealWeights); renderIdeal(); });

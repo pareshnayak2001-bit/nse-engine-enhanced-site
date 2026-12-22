@@ -29,6 +29,7 @@ import analytics  # noqa: E402
 import core  # noqa: E402
 import ideal_portfolio  # noqa: E402
 import notify_diff  # noqa: E402
+import stops_ohlc  # noqa: E402
 
 UPSTREAM_REPO = os.environ.get('UPSTREAM_REPO', 'pareshnayak2001-bit/nse-engine')
 UPSTREAM_BRANCH = os.environ.get('UPSTREAM_BRANCH', 'main')
@@ -149,14 +150,34 @@ def main() -> None:
         print(f'Synced {ok_state}/{len(STATE_FILES)} state files and {ok_port} portfolio holdings from {UPSTREAM_REPO}')
 
         # 4. Generate ideal_portfolio.json (5-factor GARP + Quality + Calm-Trend model)
-        ideal = ideal_portfolio.generate_ideal_portfolio(
+        #    Pass 1 identifies the top-35 pool + backups (offline, instant);
+        #    then fetch real weekly OHLC bars via yfinance for exact Weekly SuperTrend(10,3) & ATR(14) stops.
+        ideal_pass1 = ideal_portfolio.generate_ideal_portfolio(
             state_dir=state_dir,
             top_n=12,
             max_per_sector=2,
             min_turnover_cr=10.0,
             min_qscore=65.0,
             min_cfo_np=0.65,
+            max_pledge_pct=15.0,
         )
+        ohlc_syms = {s['sym'] for s in (ideal_pass1.get('pool') or [])}
+        ohlc_syms.update(s['sym'] for s in (ideal_pass1.get('stocks') or []))
+        ohlc_syms.update(s['sym'] for s in (ideal_pass1.get('backups') or []))
+        ohlc_stops = stops_ohlc.fetch_ohlc_stops(ohlc_syms, period='2y') if ohlc_syms else {}
+        if ohlc_stops:
+            ideal = ideal_portfolio.generate_ideal_portfolio(
+                state_dir=state_dir,
+                top_n=12,
+                max_per_sector=2,
+                min_turnover_cr=10.0,
+                min_qscore=65.0,
+                min_cfo_np=0.65,
+                max_pledge_pct=15.0,
+                ohlc_stops=ohlc_stops,
+            )
+        else:
+            ideal = ideal_pass1
 
         # 5. Generate analytics.json + analytics.html
         ana = analytics.analyze_all(c=c, base_dir=tmp)
@@ -219,12 +240,20 @@ def main() -> None:
                 'added': [a['sym'] for a in diff.get('added') or []],
                 'removed': [r['sym'] for r in diff.get('removed') or []],
                 'action_high_count': len(diff.get('high_alerts') or []),
+                'stop_coverage': (ideal.get('model') or {}).get('stop_coverage') or {},
+                'forensic_filtered': (ideal.get('model') or {}).get('forensic_filtered') or {},
                 'changed_files': changed,
             }
             core.atomic_write_json(meta_path, meta, indent=1)
             changed.append('last_updated.json')
 
         print(f"Ideal as_of={ideal.get('as_of')} | stocks={', '.join(s['sym'] for s in ideal['stocks'])}")
+        scov = (ideal.get('model') or {}).get('stop_coverage') or {}
+        ff = (ideal.get('model') or {}).get('forensic_filtered') or {}
+        if scov:
+            print(f"Stop coverage: top={scov.get('top')} | pool={scov.get('pool')}")
+        if ff:
+            print(f"Forensic blocked: {ff}")
         print(f"Diff: +{len(diff['added'])} -{len(diff['removed'])} | high_alerts={len(diff['high_alerts'])} | stale={diff['staleness']['stale']}")
         print(f"Changed files: {changed or 'none (already up to date)'}")
         if changed:

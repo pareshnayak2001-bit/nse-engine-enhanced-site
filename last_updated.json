@@ -1,20 +1,45 @@
 {
- "updated_utc": "2026-12-22T03:06:35+00:00",
- "updated_ist": "2026-12-22 08:36 IST",
+ "updated_utc": "2026-12-22T03:16:13+00:00",
+ "updated_ist": "2026-12-22 08:46 IST",
  "as_of": "2026-12-21",
  "upstream_repo": "pareshnayak2001-bit/nse-engine",
  "ideal_count": 12,
- "eligible_count": 77,
+ "eligible_count": 64,
  "health_status": "WARN",
  "stale": false,
- "added": [],
- "removed": [],
+ "added": [
+  "COFORGE"
+ ],
+ "removed": [
+  "THELEELA"
+ ],
  "action_high_count": 9,
+ "stop_coverage": {
+  "top": {
+   "weekly_st": 10,
+   "tight_base": 2,
+   "atr14": 0,
+   "fallback_17": 0
+  },
+  "pool": {
+   "weekly_st": 31,
+   "tight_base": 4,
+   "atr14": 0,
+   "fallback_17": 0
+  }
+ },
+ "forensic_filtered": {
+  "pledge": 3,
+  "receivables": 0,
+  "ccc": 6,
+  "opm_drop": 4,
+  "fcf_burn": 0,
+  "dilution": 0,
+  "total_blocked": 13
+ },
  "changed_files": [
   "ideal_portfolio.json",
   "ideal_diff.json",
-  "ideal_history.json",
-  "analytics.json",
-  "analytics.html"
+  "ideal_history.json"
  ]
 }

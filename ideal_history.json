@@ -19,5 +19,30 @@
   "removed": [],
   "breadth_200_%": 62.0,
   "signal": "\ud83d\udfe1 CAUTION"
+ },
+ {
+  "as_of": "2026-12-21",
+  "symbols": [
+   "MCX",
+   "ACUTAAS",
+   "NAVINFLUOR",
+   "BSE",
+   "IGIL",
+   "SAMBHV",
+   "LUMAXTECH",
+   "SAILIFE",
+   "HONASA",
+   "RPEL",
+   "SANSERA",
+   "COFORGE"
+  ],
+  "added": [
+   "COFORGE"
+  ],
+  "removed": [
+   "THELEELA"
+  ],
+  "breadth_200_%": 62.0,
+  "signal": "\ud83d\udfe1 CAUTION"
  }
 ]
