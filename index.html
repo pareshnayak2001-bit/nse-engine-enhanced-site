@@ -4974,7 +4974,51 @@ let idealCap = Number(LS.get('idealCap', 1000000)) || 1000000;
 let idealWealth = Number(LS.get('idealWealth', 2500000)) || 2500000;
 let idealFilter = LS.get('idealFilter', 'all');
 let idealSizeMode = LS.get('idealSizeMode', 'garp'); // 'garp' | 'rp'
-let idealMyHold = LS.get('idealMyHold', {}); // { SYM: shares }
+let idealMyHold = LS.get('idealMyHold', {});
+let idealTaxLots = LS.get('idealTaxLots', {});
+let idealUseLtcgExempt = LS.get('idealUseLtcgExempt', true);
+
+function fifoDaysBetween(buyDateStr, refDateStr) {
+  const b = new Date((buyDateStr || '') + 'T00:00:00Z');
+  const r = new Date((refDateStr || new Date().toISOString().slice(0, 10)) + 'T00:00:00Z');
+  if (Number.isNaN(b.getTime()) || Number.isNaN(r.getTime())) return 0;
+  return Math.max(0, Math.round((r.getTime() - b.getTime()) / 86400000));
+}
+
+function fifoLotStats(sym, refDateStr) {
+  const lots = Array.isArray(idealTaxLots[sym]) ? idealTaxLots[sym].slice().sort((a, b) => String(a.date).localeCompare(String(b.date))) : [];
+  const qty = lots.reduce((a, l) => a + (Number(l.qty) || 0), 0);
+  const cost = lots.reduce((a, l) => a + (Number(l.qty) || 0) * (Number(l.price) || 0), 0);
+  return { lots, qty, avgPx: qty > 0 ? cost / qty : 0 };
+}
+
+function computeFifoSellTax(sym, sellQty, sellPx, refDateStr) {
+  const { lots } = fifoLotStats(sym, refDateStr);
+  let rem = Math.max(0, Number(sellQty) || 0);
+  let matchedQty = 0, stcgGain = 0, ltcgGain = 0, deferSave = 0, deferDays = null;
+  for (const lot of lots) {
+    if (rem <= 0) break;
+    const lq = Math.max(0, Number(lot.qty) || 0);
+    if (lq <= 0) continue;
+    const take = Math.min(rem, lq);
+    const buyPx = Math.max(0, Number(lot.price) || 0);
+    const gain = take * ((Number(sellPx) || 0) - buyPx);
+    const days = fifoDaysBetween(lot.date, refDateStr);
+    if (days > 365) {
+      ltcgGain += gain;
+    } else {
+      stcgGain += gain;
+      if (days >= 305 && gain > 0) {
+        deferSave += gain * 0.075; // 20% STCG - 12.5% LTCG
+        const wait = Math.max(1, 366 - days);
+        if (deferDays === null || wait < deferDays) deferDays = wait;
+      }
+    }
+    matchedQty += take;
+    rem -= take;
+  }
+  return { matchedQty, unmatchedQty: rem, stcgGain, ltcgGain, totalGain: stcgGain + ltcgGain, deferSave, deferDays };
+} // { SYM: shares }
 let idealWeights = LS.get('idealWeights', { q: 30, m: 25, g: 20, v: 15, c: 10 });
 const IDEAL_DEF_W = { q: 30, m: 25, g: 20, v: 15, c: 10 };
 async function loadIdealPortfolio(force = false) {
@@ -5103,6 +5147,7 @@ function renderIdeal() {
       <span class="grow"></span>
       <button class="btn" id="idealRefresh" style="padding:6px 10px;font-size:12px">⟳ Refresh</button>
       <button class="btn" id="idealGoEnh" style="padding:6px 10px;font-size:12px">✨ Enhanced</button>
+      <a class="btn" href="./backtest.html" style="text-decoration:none;padding:6px 10px;font-size:12px">📊 Backtest</a>
       <a class="btn" href="./ideal_portfolio.json" target="_blank" rel="noopener" style="text-decoration:none;padding:6px 10px;font-size:12px">JSON ↗</a>
     </div>`;
 
@@ -5234,12 +5279,20 @@ function renderIdeal() {
       <div class="hint" style="margin-top:4px"><b>Factor bars:</b> Q=Quality · M=Momentum · G=Growth · V=Valuation · C=Confirm (hover bar for exact z-score). <b>Sizing mode:</b> ${idealSizeMode === 'rp' ? 'Risk-Parity (vol-adjusted inverse stop)' : 'GARP Weight (valuation-tilted)'}${customW ? ' · <b>custom slider weights active</b>' : ''}. ⚠ liq marks orders &gt;1% of 20-day median daily traded value.</div>
     </div>`;
 
-    // Rebalance Diff Calculator (My Holdings vs Ideal 12)
-    let estTurnover = 0;
+    // Rebalance Diff Calculator + FIFO Tax-Lot Ledger (STCG 20% / LTCG 12.5%)
+    const todayStr = new Date().toISOString().slice(0, 10);
+    let estTurnover = 0, totStcgGain = 0, totLtcgGain = 0, totDeferSave = 0, anyLots = false;
     const kiteOrders = [];
+    const taxLossHints = [];
+    const allLotRows = [];
+    const pxMap = {};
+    stocks.forEach(s => { pxMap[s.sym] = livePx(s.sym) || s.close || 0; });
+
     const rebalRows = stocks.map(s => {
-      const px = livePx(s.sym) || s.close || 0;
+      const px = pxMap[s.sym] || 0;
       const targetQty = px > 0 ? Math.floor((idealCap * wtOf(s) / 100) / px) : 0;
+      const ls = fifoLotStats(s.sym, todayStr);
+      if (ls.lots.length) anyLots = true;
       const curQty = Math.max(0, Number(idealMyHold[s.sym]) || 0);
       const diff = targetQty - curQty;
       const deltaRs = diff * px;
@@ -5256,6 +5309,19 @@ function renderIdeal() {
           price: px > 0 ? Number(px.toFixed(2)) : 0,
         });
       }
+      let taxCell = '<span class="mute">–</span>';
+      if (diff < 0 && ls.lots.length) {
+        const tx = computeFifoSellTax(s.sym, Math.abs(diff), px, todayStr);
+        totStcgGain += tx.stcgGain;
+        totLtcgGain += tx.ltcgGain;
+        totDeferSave += tx.deferSave;
+        const estRowTax = Math.max(0, tx.stcgGain) * 0.20 + Math.max(0, tx.ltcgGain) * 0.125;
+        taxCell = `<b class="${estRowTax > 0 ? 'dn' : 'up'}">${estRowTax > 0 ? fmtInr(estRowTax) : (tx.totalGain < 0 ? 'Loss ' + fmtInr(Math.abs(tx.totalGain)) : '₹0')}</b>`
+          + (tx.deferDays !== null ? `<small class="warn" style="display:block">⏳ Wait ${tx.deferDays}d (save ${fmtInr(tx.deferSave)})</small>` : `<small class="mute" style="display:block">${tx.matchedQty}/${Math.abs(diff)} sh FIFO</small>`);
+      } else if (ls.lots.length) {
+        const unrl = (px - ls.avgPx) * ls.qty;
+        taxCell = `<span class="${unrl >= 0 ? 'up' : 'dn'}" style="font-size:11.5px">${unrl >= 0 ? '+' : ''}${fmtInr(unrl)}</span><small class="mute" style="display:block">${ls.qty} sh · avg ₹${ls.avgPx.toFixed(0)}</small>`;
+      }
       const actCol = act === 'BUY' || act === 'ADD' ? 'var(--up)' : (act === 'TRIM' ? 'var(--warn)' : 'var(--mute)');
       return `<tr>
         <td style="text-align:left"><b>${esc(s.sym)}</b></td>
@@ -5263,23 +5329,68 @@ function renderIdeal() {
         <td class="num">${targetQty}</td>
         <td class="num" style="font-weight:700;color:${actCol}">${act} ${diff !== 0 ? (diff > 0 ? '+' : '') + diff : ''}</td>
         <td class="num">${diff !== 0 ? fmtInr(Math.abs(deltaRs)) : '–'}</td>
+        <td class="num hide-s">${taxCell}</td>
       </tr>`;
     }).join('');
-    const estCostRs = estTurnover * 0.003;
+
+    Object.keys(idealTaxLots || {}).sort().forEach(sym => {
+      const arr = Array.isArray(idealTaxLots[sym]) ? idealTaxLots[sym] : [];
+      const curPx = pxMap[sym] || livePx(sym) || 0;
+      arr.forEach((lot, idx) => {
+        const d = fifoDaysBetween(lot.date, todayStr);
+        const tag = d > 365 ? 'LTCG 12.5%' : (d >= 305 ? `Near LTCG (${366 - d}d)` : 'STCG 20%');
+        const tagCol = d > 365 ? 'var(--up)' : (d >= 305 ? 'var(--warn)' : 'var(--dn)');
+        const pnl = curPx > 0 ? (curPx - Number(lot.price || 0)) * Number(lot.qty || 0) : null;
+        if (pnl !== null && pnl < -500) taxLossHints.push(`${sym} (${fmtInr(Math.abs(pnl))} loss, ${d}d)`);
+        allLotRows.push(`<tr>
+          <td style="text-align:left"><b>${esc(sym)}</b></td>
+          <td class="num">${esc(lot.date)}</td>
+          <td class="num">${Number(lot.qty)}</td>
+          <td class="num">₹${Number(lot.price).toFixed(2)}</td>
+          <td class="num">${d}d</td>
+          <td style="text-align:left;color:${tagCol};font-weight:600;font-size:11.5px">${tag}</td>
+          <td class="num ${pnl !== null ? (pnl >= 0 ? 'up' : 'dn') : 'mute'}">${pnl !== null ? (pnl >= 0 ? '+' : '') + fmtInr(pnl) : '–'}</td>
+          <td class="num"><button class="btn" data-lotdel="${esc(sym)}:${idx}" style="padding:2px 7px;font-size:11px">×</button></td>
+        </tr>`);
+      });
+    });
+
+    const estBrokRs = estTurnover * 0.003;
+    const estStcgTax = Math.max(0, totStcgGain) * 0.20;
+    const taxableLtcg = idealUseLtcgExempt ? Math.max(0, totLtcgGain - 125000) : Math.max(0, totLtcgGain);
+    const estLtcgTax = taxableLtcg * 0.125;
+    const estTotalTax = estStcgTax + estLtcgTax;
+    const lotSymOpts = stocks.map(s => `<option value="${esc(s.sym)}">${esc(s.sym)}</option>`).join('');
+
     const rebalCard = `<div class="card" style="margin-bottom:14px">
-      <h3>Rebalance Diff Calculator (My Shares vs Ideal Target) <span class="r mute">est. 0.3% cost: <b>${fmtInr(estCostRs)}</b></span></h3>
+      <h3>Rebalance Diff Calculator &amp; FIFO Tax Impact <span class="r mute">0.3% cost: <b>${fmtInr(estBrokRs)}</b>${anyLots ? ` · est. tax: <b class="${estTotalTax > 0 ? 'dn' : 'up'}">${fmtInr(estTotalTax)}</b>` : ''}</span></h3>
       <div class="wrap"><table>
-        <thead><tr><th style="text-align:left">Stock</th><th>My Shares</th><th>Target Qty</th><th>Action</th><th>Order Value</th></tr></thead>
+        <thead><tr><th style="text-align:left">Stock</th><th>My Shares</th><th>Target Qty</th><th>Action</th><th>Order Value</th><th class="hide-s">FIFO Tax / P&amp;L</th></tr></thead>
         <tbody>${rebalRows}</tbody>
       </table></div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;flex-wrap:wrap;gap:8px">
-        <span class="hint">Saved automatically on this device. Total order turnover: <b>${fmtInr(estTurnover)}</b> · <b>${kiteOrders.length}</b> actionable order(s).</span>
+        <span class="hint">Saved locally on this device. Turnover: <b>${fmtInr(estTurnover)}</b> · <b>${kiteOrders.length}</b> order(s).${anyLots ? ` Total switching cost (cost + tax): <b>${fmtInr(estBrokRs + estTotalTax)}</b>.` : ''}</span>
         <div style="display:flex;flex-wrap:wrap;gap:6px">
           <button class="btn" id="idealKiteCsv" style="padding:5px 10px;font-size:12px" ${kiteOrders.length ? '' : 'disabled'}>⬇ Kite Basket CSV</button>
           <button class="btn" id="idealCopyOrders" style="padding:5px 10px;font-size:12px" ${kiteOrders.length ? '' : 'disabled'}>Copy Orders</button>
+          <button class="btn" id="idealSeedLots" style="padding:5px 10px;font-size:12px">Seed Lots from My Shares</button>
           <button class="btn" id="idealClearHold" style="padding:5px 10px;font-size:12px">Clear My Shares</button>
         </div>
       </div>
+      ${totDeferSave > 0 ? `<div class="hint warn" style="margin-top:6px"><b>⏳ Tax-aware defer tip:</b> Waiting for near-LTCG lots (305–365d) could save roughly <b>${fmtInr(totDeferSave)}</b> (12.5% LTCG vs 20% STCG).</div>` : ''}
+      ${taxLossHints.length ? `<div class="hint" style="margin-top:4px"><b>March tax-loss harvesting candidates:</b> ${taxLossHints.map(esc).join(' · ')}</div>` : ''}
+      <details style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px"${allLotRows.length ? ' open' : ''}>
+        <summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--ink)">FIFO Tax-Lot Ledger (${allLotRows.length} lot${allLotRows.length === 1 ? '' : 's'} · STCG 20% / LTCG 12.5%)</summary>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:10px 0">
+          <label style="font-size:11px;color:var(--mute)">Symbol<br><select id="lotSym" style="margin-top:2px;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--card2);color:var(--ink);font:600 12px inherit">${lotSymOpts}</select></label>
+          <label style="font-size:11px;color:var(--mute)">Buy Date<br><input id="lotDate" type="date" value="${todayStr}" style="margin-top:2px;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--card2);color:var(--ink);font:600 12px inherit"></label>
+          <label style="font-size:11px;color:var(--mute)">Qty<br><input id="lotQty" type="number" min="1" step="1" placeholder="10" style="width:74px;margin-top:2px;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--card2);color:var(--ink);font:600 12px inherit"></label>
+          <label style="font-size:11px;color:var(--mute)">Buy Price (₹)<br><input id="lotPx" type="number" min="0.01" step="0.05" placeholder="1000" style="width:96px;margin-top:2px;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--card2);color:var(--ink);font:600 12px inherit"></label>
+          <button class="btn" id="lotAddBtn" style="padding:6px 12px;font-size:12px">+ Add Lot</button>
+          <label style="font-size:11.5px;color:var(--mute);display:flex;align-items:center;gap:5px;margin-left:auto"><input id="lotExempt" type="checkbox" ${idealUseLtcgExempt ? 'checked' : ''}> Apply ₹1.25L annual LTCG exemption</label>
+        </div>
+        ${allLotRows.length ? `<div class="wrap"><table><thead><tr><th style="text-align:left">Stock</th><th>Buy Date</th><th>Qty</th><th>Buy Px</th><th>Age</th><th style="text-align:left">Tax Class</th><th>Unrealized</th><th></th></tr></thead><tbody>${allLotRows.join('')}</tbody></table></div>` : '<div class="hint">No buy lots saved yet. Add your real purchase date &amp; price (or click <b>Seed Lots from My Shares</b>) to compute exact FIFO STCG/LTCG tax on trims.</div>'}
+      </details>
     </div>`;
 
     const gridBottom = `<div class="grid">
@@ -5312,6 +5423,47 @@ function renderIdeal() {
     const wIn = $('idealWIn'); if (wIn) wIn.onchange = () => { idealWealth = Math.max(10000, Number(wIn.value) || 2500000); LS.set('idealWealth', idealWealth); renderIdeal(); };
     const wRes = $('idealWReset'); if (wRes) wRes.onclick = () => { idealWeights = { ...IDEAL_DEF_W }; LS.set('idealWeights', idealWeights); renderIdeal(); };
     const cHld = $('idealClearHold'); if (cHld) cHld.onclick = () => { idealMyHold = {}; LS.set('idealMyHold', idealMyHold); renderIdeal(); };
+    const seedL = $('idealSeedLots');
+    if (seedL) seedL.onclick = () => {
+      let added = 0;
+      stocks.forEach(s => {
+        const q = Math.max(0, Number(idealMyHold[s.sym]) || 0);
+        if (q > 0 && (!Array.isArray(idealTaxLots[s.sym]) || !idealTaxLots[s.sym].length)) {
+          idealTaxLots[s.sym] = [{ date: todayStr, qty: q, price: Number((pxMap[s.sym] || s.close || 0).toFixed(2)) }];
+          added++;
+        }
+      });
+      LS.set('idealTaxLots', idealTaxLots);
+      toast(added ? `Seeded ${added} lot(s) — edit dates & buy prices` : 'Enter My Shares first (or lots already exist)');
+      renderIdeal();
+    };
+    const lAdd = $('lotAddBtn');
+    if (lAdd) lAdd.onclick = () => {
+      const sym = ($('lotSym') || {}).value;
+      const date = ($('lotDate') || {}).value;
+      const qty = Math.floor(Number(($('lotQty') || {}).value) || 0);
+      const price = Number(($('lotPx') || {}).value) || 0;
+      if (!sym || !date || qty <= 0 || price <= 0) { toast('Enter symbol, date, qty & buy price'); return; }
+      if (!Array.isArray(idealTaxLots[sym])) idealTaxLots[sym] = [];
+      idealTaxLots[sym].push({ date, qty, price });
+      idealMyHold[sym] = idealTaxLots[sym].reduce((a, l) => a + (Number(l.qty) || 0), 0);
+      LS.set('idealTaxLots', idealTaxLots);
+      LS.set('idealMyHold', idealMyHold);
+      toast(`Added ${qty} ${sym} @ ₹${price} (${date})`);
+      renderIdeal();
+    };
+    const lEx = $('lotExempt');
+    if (lEx) lEx.onchange = () => { idealUseLtcgExempt = !!lEx.checked; LS.set('idealUseLtcgExempt', idealUseLtcgExempt); renderIdeal(); };
+    el.querySelectorAll('[data-lotdel]').forEach(b => b.onclick = () => {
+      const [sym, idxS] = b.dataset.lotdel.split(':');
+      const idx = Number(idxS);
+      if (Array.isArray(idealTaxLots[sym])) {
+        idealTaxLots[sym].splice(idx, 1);
+        if (!idealTaxLots[sym].length) delete idealTaxLots[sym];
+        LS.set('idealTaxLots', idealTaxLots);
+        renderIdeal();
+      }
+    });
     const kCsv = $('idealKiteCsv');
     if (kCsv) kCsv.onclick = () => {
       if (!kiteOrders.length) return;
