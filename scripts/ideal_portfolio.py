@@ -282,24 +282,36 @@ def _build_stock_dict(r: pd.Series, role: str, weight: float, exits: dict[str, f
         stop_px = round(cl * 0.83, 2) if cl else None
         stop_pct = -17.0
 
+    adv_cr = _fnum(r.get('cr_day'), 1)
+    max_order_1pct_rs = round(adv_cr * 1e7 * 0.01, 0) if adv_cr is not None and adv_cr > 0 else None
+
     return {
         'sym': sym,
         'role': role,
         'weight_%': round(weight, 1),
+        'rp_weight_%': round(weight, 1),
         'note': _build_note(r, role),
         'sector': str(r.get('ind_broad') or ''),
         'score_ideal': _fnum(r.get('score_ideal'), 2),
+        'z_quality': _fnum(r.get('z_quality'), 3),
+        'z_momentum': _fnum(r.get('z_momentum'), 3),
+        'z_growth': _fnum(r.get('z_growth'), 3),
+        'z_valuation': _fnum(r.get('z_valuation'), 3),
+        'z_confirm': _fnum(r.get('z_confirm'), 3),
         'close': cl,
         'exit_px': stop_px,
         'exit_type': stop_type,
         'risk_%': stop_pct,
         'pivot': ts_piv,
+        'tight_status': ts_stat,
+        'results_badge': str(r.get('results_badge') or ''),
+        'max_order_1pct_rs': max_order_1pct_rs,
         'rs': _fnum(r.get('rs'), 0),
         'r30': _fnum(r.get('r30'), 1),
         'r100': _fnum(r.get('r100'), 1),
         'vs200': _fnum(r.get('vs200'), 1),
         'off_high': _fnum(r.get('off_high'), 1),
-        'cr_day': _fnum(r.get('cr_day'), 1),
+        'cr_day': adv_cr,
         'qscore': _fnum(r.get('qscore'), 0),
         'qband': str(r.get('qband') or ''),
         'roce': _fnum(r.get('roce'), 1),
@@ -312,6 +324,163 @@ def _build_stock_dict(r: pd.Series, role: str, weight: float, exits: dict[str, f
         'prom_chg': _fnum(r.get('prom_chg'), 2),
         'ai_note': str(r.get('ai_note') or ''),
     }
+
+
+def _assign_risk_parity_weights(stocks: list[dict[str, Any]], max_weight: float = 11.0) -> list[float]:
+    """Inverse stop-risk weights (clamped risk distance 8%-25%, single-stock cap <= max_weight%), summing to 100.0%."""
+    if not stocks:
+        return []
+    inv = []
+    for s in stocks:
+        r_abs = abs(float(s.get('risk_%') or 17.0))
+        clamped = min(max(r_abs, 8.0), 25.0)
+        inv.append(1.0 / clamped)
+    tot = sum(inv)
+    wts = [100.0 * x / tot for x in inv]
+    # Iterative cap redistribution so no stock exceeds max_weight
+    for _ in range(5):
+        over = [i for i, w in enumerate(wts) if w > max_weight]
+        if not over:
+            break
+        excess = sum(wts[i] - max_weight for i in over)
+        for i in over:
+            wts[i] = max_weight
+        under = [i for i, w in enumerate(wts) if w < max_weight]
+        if not under:
+            break
+        u_tot = sum(wts[i] for i in under)
+        for i in under:
+            wts[i] += excess * (wts[i] / u_tot if u_tot > 0 else 1.0 / len(under))
+    rounded = [round(w, 1) for w in wts]
+    diff = round(100.0 - sum(rounded), 1)
+    if rounded:
+        # Adjust the largest non-capped slot if possible
+        idx = max(range(len(rounded)), key=lambda i: rounded[i] if rounded[i] + diff <= max_weight else -1)
+        rounded[idx] = round(rounded[idx] + diff, 1)
+    return rounded
+
+
+def _build_action_queue(
+    stocks: list[dict[str, Any]],
+    flagged: list[dict[str, Any]],
+    books_of: dict[str, list[str]],
+    exits: dict[str, float],
+    ub: pd.DataFrame,
+    bdg: pd.DataFrame,
+) -> list[dict[str, str]]:
+    """Build prioritized Today's Action Queue for Ideal + held final-book stocks."""
+    items: list[dict[str, str]] = []
+    seen_stop: set[str] = set()
+
+    # 1. Check STOP_HIT / STOP_NEAR across Ideal picks & held final books
+    for s in stocks:
+        sym = s['sym']
+        cl = s.get('close')
+        ex = s.get('exit_px')
+        if cl and ex and ex > 0:
+            dist_pct = (cl / ex - 1.0) * 100.0
+            if cl <= ex:
+                items.append({
+                    'severity': 'HIGH',
+                    'kind': 'STOP_HIT',
+                    'sym': sym,
+                    'title': f'Exit stop HIT ({sym})',
+                    'detail': f'Close ₹{cl:,.2f} <= stop ₹{ex:,.2f} ({s.get("exit_type", "")})',
+                })
+                seen_stop.add(sym)
+            elif dist_pct <= 5.0:
+                items.append({
+                    'severity': 'MED',
+                    'kind': 'STOP_NEAR',
+                    'sym': sym,
+                    'title': f'Near stop: {dist_pct:.1f}% buffer ({sym})',
+                    'detail': f'Close ₹{cl:,.2f} vs stop ₹{ex:,.2f} ({s.get("exit_type", "")})',
+                })
+                seen_stop.add(sym)
+
+        # Breakout / pivot readiness
+        tstat = str(s.get('tight_status') or '')
+        piv = s.get('pivot')
+        if tstat in ('READY', 'BREAKOUT'):
+            detail = f'Close ₹{cl:,.2f}' + (f' vs pivot ₹{piv:,.2f}' if piv else '') + f' · {tstat}'
+            items.append({
+                'severity': 'MED' if tstat == 'READY' else 'HIGH',
+                'kind': 'BREAKOUT_READY',
+                'sym': sym,
+                'title': f'Tight base {tstat} ({sym})',
+                'detail': detail,
+            })
+        elif tstat == 'FORMING' and cl and piv and piv > 0 and abs(cl / piv - 1.0) <= 0.04:
+            items.append({
+                'severity': 'INFO',
+                'kind': 'PIVOT_WATCH',
+                'sym': sym,
+                'title': f'Approaching pivot ({sym})',
+                'detail': f'Close ₹{cl:,.2f} · pivot ₹{piv:,.2f} ({(piv / cl - 1) * 100:+.1f}% away)',
+            })
+
+        # Upcoming results badge
+        rb = str(s.get('results_badge') or '').strip()
+        if rb and rb.lower() != 'nan':
+            items.append({
+                'severity': 'MED',
+                'kind': 'RESULTS_SOON',
+                'sym': sym,
+                'title': f'Results soon ({sym})',
+                'detail': rb,
+            })
+
+    # Also check held final stocks NOT in Ideal 12 for stop hits/near or results
+    for sym, bks in sorted(books_of.items()):
+        if sym in seen_stop:
+            continue
+        ur = ub.loc[sym] if (not ub.empty and sym in ub.index) else {}
+        cl = _fnum(ur.get('close'), 2) if len(ur) else None
+        ex = exits.get(sym)
+        if cl and ex and ex > 0:
+            dist_pct = (cl / ex - 1.0) * 100.0
+            if cl <= ex:
+                items.append({
+                    'severity': 'HIGH',
+                    'kind': 'STOP_HIT',
+                    'sym': sym,
+                    'title': f'Held stop HIT ({sym})',
+                    'detail': f'In {", ".join(bks)} · Close ₹{cl:,.2f} <= weekly ST ₹{ex:,.2f}',
+                })
+            elif dist_pct <= 5.0:
+                items.append({
+                    'severity': 'MED',
+                    'kind': 'STOP_NEAR',
+                    'sym': sym,
+                    'title': f'Held near stop ({sym})',
+                    'detail': f'In {", ".join(bks)} · {dist_pct:.1f}% above weekly ST ₹{ex:,.2f}',
+                })
+        if not bdg.empty and sym in bdg.index:
+            rb = str(bdg.loc[sym].get('results') or '').strip()
+            if rb and rb.lower() != 'nan' and not any(it['sym'] == sym and it['kind'] == 'RESULTS_SOON' for it in items):
+                items.append({
+                    'severity': 'MED',
+                    'kind': 'RESULTS_SOON',
+                    'sym': sym,
+                    'title': f'Held results soon ({sym})',
+                    'detail': f'In {", ".join(bks)} · {rb}',
+                })
+
+    # 2. High-priority red flags / overlaps
+    for f in flagged:
+        sev = 'HIGH' if ('ASM' in f['reason'] or 'Negative CFO' in f['reason'] or 'Promoter' in f['reason'] or 'Weak Q-score' in f['reason']) else 'INFO'
+        kind = 'OVERLAP_ALERT' if (sev == 'INFO' and 'overlap' in f['reason'].lower()) else 'RED_FLAG'
+        items.append({
+            'severity': sev,
+            'kind': kind,
+            'sym': f['sym'],
+            'title': f'{"Overlap" if kind == "OVERLAP_ALERT" else "Holding warning"} ({f["sym"]})',
+            'detail': f['reason'],
+        })
+
+    order = {'HIGH': 0, 'MED': 1, 'INFO': 2}
+    items.sort(key=lambda x: (order.get(x['severity'], 9), x['kind'], x['sym']))
+    return items
 
 
 def _assign_weights(selected: list[pd.Series]) -> list[float]:
@@ -377,7 +546,15 @@ def generate_ideal_portfolio(
         _build_stock_dict(r, 'KEEP' if str(r['symbol']) in books_of else 'UPGRADE', w, exits)
         for r, w in zip(selected, wts, strict=True)
     ]
+    rp_wts = _assign_risk_parity_weights(stocks, max_weight=11.0)
+    for s, rw in zip(stocks, rp_wts, strict=True):
+        s['rp_weight_%'] = rw
     backup_list = [_build_stock_dict(r, 'BACKUP', 0.0, exits) for r in backups]
+    # Export top-35 eligible candidates so the app's live weight sliders can re-rank instantaneously
+    pool_list = [
+        _build_stock_dict(r, 'KEEP' if str(r['symbol']) in books_of else 'UPGRADE', 0.0, exits)
+        for _, r in elig.head(35).iterrows()
+    ]
 
     # Automatic audit of current final holdings with red flags
     ub = _read_csv(state_dir, 'universe_board.csv').set_index('symbol') if not _read_csv(state_dir, 'universe_board.csv').empty else pd.DataFrame()
@@ -422,6 +599,8 @@ def generate_ideal_portfolio(
                 'reason': ' · '.join(reasons),
             })
 
+    action_queue = _build_action_queue(stocks, flagged, books_of, exits, ub, bdg)
+
     # Market & crash context
     ms = core.read_json(os.path.join(state_dir, 'market_signal.json'), default={})
     cr = core.read_json(os.path.join(state_dir, 'crash_risk.json'), default={})
@@ -434,6 +613,7 @@ def generate_ideal_portfolio(
         'title': f'Ideal GARP + Quality + Momentum Portfolio ({len(stocks)} Stocks · {len(sec_counts)} Sectors)',
         'disclaimer': 'Mechanical data-driven output from the 5-factor GARP + Quality + Calm-Trend selector (zero hardcoded picks) — not personalized investment advice.',
         'model': meta,
+        'action_queue': action_queue,
         'market': {
             'signal': ms.get('signal'),
             'action': ms.get('action'),
@@ -472,6 +652,7 @@ def generate_ideal_portfolio(
             'Tax-aware rank exit: Monthly rebalance with 2x keep buffer; defer rank-only exits aged 305-365 days to cross into 12.5% LTCG vs 20% STCG.',
         ],
         'stocks': stocks,
+        'pool': pool_list,
         'backup': backup_list[0] if backup_list else {},
         'backups': backup_list,
         'flagged_holdings': flagged,

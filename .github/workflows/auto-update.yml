@@ -4,7 +4,8 @@ on:
   schedule:
     # Odd minutes so GitHub doesn't drop schedules; runs right after nse-engine's evening runs (20:37 / 21:11 IST).
     - cron: '17 16 * * 1-5'   # Mon-Fri 21:47 IST
-    - cron: '7 17 * * 1-5'    # Mon-Fri 22:37 IST (backup in case upstream finished late)
+    - cron: '7 17 * * 1-5'    # Mon-Fri 22:37 IST (backup)
+    - cron: '43 2 * * 2-6'    # Tue-Sat 08:13 IST (morning safety net before market open)
   workflow_dispatch:          # One-click manual refresh from GitHub Actions tab
 
 permissions:
@@ -32,13 +33,16 @@ jobs:
         run: pip install -r scripts/requirements.txt
 
       - name: Sync upstream state & rebuild Ideal Portfolio + Analytics
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python scripts/sync_and_build.py
 
       - name: Commit & push updated JSON/HTML (only if changed)
         run: |
           git config user.name "live-market-plus bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A ideal_portfolio.json analytics.json analytics.html last_updated.json
+          git add -A ideal_portfolio.json ideal_diff.json ideal_history.json analytics.json analytics.html last_updated.json
           if git diff --cached --quiet; then
             echo "No data changes detected; skipping commit."
           else

@@ -28,6 +28,7 @@ sys.path.insert(0, HERE)
 import analytics  # noqa: E402
 import core  # noqa: E402
 import ideal_portfolio  # noqa: E402
+import notify_diff  # noqa: E402
 
 UPSTREAM_REPO = os.environ.get('UPSTREAM_REPO', 'pareshnayak2001-bit/nse-engine')
 UPSTREAM_BRANCH = os.environ.get('UPSTREAM_BRANCH', 'main')
@@ -163,15 +164,40 @@ def main() -> None:
 
         # 6. Write outputs only when data meaningfully changed (prevents noisy empty commits)
         ideal_path = os.path.join(SITE_ROOT, 'ideal_portfolio.json')
+        diff_path = os.path.join(SITE_ROOT, 'ideal_diff.json')
+        hist_path = os.path.join(SITE_ROOT, 'ideal_history.json')
         ana_path = os.path.join(SITE_ROOT, 'analytics.json')
         html_path = os.path.join(SITE_ROOT, 'analytics.html')
         meta_path = os.path.join(SITE_ROOT, 'last_updated.json')
 
         changed = []
         old_ideal = core.read_json(ideal_path, default={})
+        diff = notify_diff.compute_ideal_diff(old_ideal, ideal)
         if json.dumps(old_ideal, sort_keys=True) != json.dumps(ideal, sort_keys=True):
             core.atomic_write_json(ideal_path, ideal, indent=1)
             changed.append('ideal_portfolio.json')
+            core.atomic_write_json(diff_path, diff, indent=1)
+            changed.append('ideal_diff.json')
+
+            # Append compact history entry (keep last 60 snapshots)
+            hist = core.read_json(hist_path, default=[])
+            if not isinstance(hist, list):
+                hist = []
+            entry = {
+                'as_of': ideal.get('as_of'),
+                'symbols': [s['sym'] for s in ideal.get('stocks') or []],
+                'added': [a['sym'] for a in diff.get('added') or []],
+                'removed': [r['sym'] for r in diff.get('removed') or []],
+                'breadth_200_%': (ideal.get('market') or {}).get('breadth_200_%'),
+                'signal': (ideal.get('market') or {}).get('signal'),
+            }
+            if not hist or hist[-1].get('as_of') != entry['as_of'] or hist[-1].get('symbols') != entry['symbols']:
+                hist.append(entry)
+                core.atomic_write_json(hist_path, hist[-60:], indent=1)
+                changed.append('ideal_history.json')
+        elif not os.path.exists(diff_path):
+            core.atomic_write_json(diff_path, diff, indent=1)
+            changed.append('ideal_diff.json')
 
         old_ana = core.read_json(ana_path, default={})
         if _strip_volatile_timestamp(old_ana) != _strip_volatile_timestamp(ana):
@@ -189,13 +215,23 @@ def main() -> None:
                 'ideal_count': len(ideal.get('stocks') or []),
                 'eligible_count': (ideal.get('model') or {}).get('eligible_count'),
                 'health_status': (ana.get('health') or {}).get('status'),
+                'stale': bool((diff.get('staleness') or {}).get('stale')),
+                'added': [a['sym'] for a in diff.get('added') or []],
+                'removed': [r['sym'] for r in diff.get('removed') or []],
+                'action_high_count': len(diff.get('high_alerts') or []),
                 'changed_files': changed,
             }
             core.atomic_write_json(meta_path, meta, indent=1)
             changed.append('last_updated.json')
 
         print(f"Ideal as_of={ideal.get('as_of')} | stocks={', '.join(s['sym'] for s in ideal['stocks'])}")
+        print(f"Diff: +{len(diff['added'])} -{len(diff['removed'])} | high_alerts={len(diff['high_alerts'])} | stale={diff['staleness']['stale']}")
         print(f"Changed files: {changed or 'none (already up to date)'}")
+        if changed:
+            try:
+                notify_diff.send_telegram_if_configured(diff, ideal)
+            except Exception as e:
+                print(f'Telegram notification failed (non-fatal): {e}')
 
 
 if __name__ == '__main__':
