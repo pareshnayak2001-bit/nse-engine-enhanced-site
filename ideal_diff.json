@@ -1,0 +1,83 @@
+{
+ "from_as_of": "2026-12-21",
+ "to_as_of": "2026-12-21",
+ "generated_ist": "2026-12-22 08:36 IST",
+ "has_changes": false,
+ "added": [],
+ "removed": [],
+ "role_changes": [],
+ "stop_changes": [],
+ "weight_changes": [],
+ "high_alerts": [
+  {
+   "severity": "HIGH",
+   "kind": "RED_FLAG",
+   "sym": "CPPLUS",
+   "title": "Holding warning (CPPLUS)",
+   "detail": "Negative CFO/NP -0.17x \u00b7 Promoter -2.91%"
+  },
+  {
+   "severity": "HIGH",
+   "kind": "RED_FLAG",
+   "sym": "DIACABS",
+   "title": "Holding warning (DIACABS)",
+   "detail": "Weak Q-score 40 \u00b7 High D/E 2.59 \u00b7 Promoter -9.98%"
+  },
+  {
+   "severity": "HIGH",
+   "kind": "RED_FLAG",
+   "sym": "GREAVESCOT",
+   "title": "Holding warning (GREAVESCOT)",
+   "detail": "LT-ASM I \u00b7 Weak Q-score 48 \u00b7 EPS YoY -24.2%"
+  },
+  {
+   "severity": "HIGH",
+   "kind": "RED_FLAG",
+   "sym": "RUBICON",
+   "title": "Holding warning (RUBICON)",
+   "detail": "LT-ASM I \u00b7 Promoter -8.51%"
+  },
+  {
+   "severity": "HIGH",
+   "kind": "RED_FLAG",
+   "sym": "SBC",
+   "title": "Holding warning (SBC)",
+   "detail": "Held in 3 books (overlap risk) \u00b7 Negative CFO/NP -3.11x \u00b7 High D/E 3.03"
+  },
+  {
+   "severity": "HIGH",
+   "kind": "RED_FLAG",
+   "sym": "SHILPAMED",
+   "title": "Holding warning (SHILPAMED)",
+   "detail": "LT-ASM I"
+  },
+  {
+   "severity": "HIGH",
+   "kind": "RED_FLAG",
+   "sym": "SKYGOLD",
+   "title": "Holding warning (SKYGOLD)",
+   "detail": "LT-ASM I \u00b7 Negative CFO/NP -1.04x \u00b7 Promoter -5.95%"
+  },
+  {
+   "severity": "HIGH",
+   "kind": "RED_FLAG",
+   "sym": "SSWL",
+   "title": "Holding warning (SSWL)",
+   "detail": "LT-ASM I"
+  },
+  {
+   "severity": "HIGH",
+   "kind": "RED_FLAG",
+   "sym": "TFCILTD",
+   "title": "Holding warning (TFCILTD)",
+   "detail": "LT-ASM I \u00b7 Weak Q-score 33 \u00b7 EPS YoY -3.1%"
+  }
+ ],
+ "staleness": {
+  "stale": false,
+  "as_of": "2026-12-21",
+  "expected": "2026-12-21",
+  "lag_days": 0,
+  "warning": null
+ }
+}
