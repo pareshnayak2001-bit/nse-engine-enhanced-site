@@ -1,45 +1,33 @@
 {
  "from_as_of": "2026-12-21",
- "to_as_of": "2026-12-21",
- "generated_ist": "2026-12-22 08:46 IST",
+ "to_as_of": "2026-12-22",
+ "generated_ist": "2026-12-23 03:03 IST",
  "has_changes": true,
  "added": [
   {
-   "sym": "COFORGE",
-   "weight_%": 8.5,
-   "rp_weight_%": 8.3,
-   "close": 2309.0,
-   "exit_px": 1846.01,
-   "score": 0.41
+   "sym": "AEROFLEX",
+   "weight_%": 8.4,
+   "rp_weight_%": 7.7,
+   "close": 504.65,
+   "exit_px": 401.38,
+   "score": 0.4
   }
  ],
  "removed": [
   {
-   "sym": "THELEELA",
-   "old_weight_%": 8.5,
-   "old_close": 786.95,
-   "old_role": "UPGRADE"
+   "sym": "RPEL",
+   "old_weight_%": 6.8,
+   "old_close": 1846.6,
+   "old_role": "KEEP"
   }
  ],
  "role_changes": [],
  "stop_changes": [
   {
-   "sym": "BSE",
-   "from": 3559.04,
-   "to": 3304.14,
-   "type": "Weekly SuperTrend(10,3) \u00b7 wk 2026-12-18"
-  },
-  {
    "sym": "LUMAXTECH",
-   "from": 2063.8,
-   "to": 1838.51,
-   "type": "Weekly SuperTrend(10,3) \u00b7 wk 2026-12-18"
-  },
-  {
-   "sym": "HONASA",
-   "from": 464.68,
-   "to": 424.2,
-   "type": "Weekly SuperTrend(10,3) \u00b7 wk 2026-12-18"
+   "from": 1838.51,
+   "to": 2339.66,
+   "type": "Tight-base stop (FORMING) \u00b7 pivot \u20b92,527.52"
   }
  ],
  "weight_changes": [],
@@ -110,8 +98,8 @@
  ],
  "staleness": {
   "stale": false,
-  "as_of": "2026-12-21",
-  "expected": "2026-12-21",
+  "as_of": "2026-12-22",
+  "expected": "2026-12-22",
   "lag_days": 0,
   "warning": null
  }
