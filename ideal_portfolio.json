@@ -48,10 +48,10 @@
     "fallback_17": 0
    },
    "pool": {
-    "weekly_st": 28,
+    "weekly_st": 27,
     "tight_base": 7,
     "atr14": 0,
-    "fallback_17": 0
+    "fallback_17": 1
    }
   }
  },
@@ -1987,14 +1987,14 @@
    "z_valuation": 0.133,
    "z_confirm": 0.68,
    "close": 13170.0,
-   "exit_px": 10523.22,
-   "exit_type": "Weekly SuperTrend(10,3) \u00b7 wk 2026-12-18",
-   "stop_src": "ohlc_weekly_st",
-   "st_level": 10523.22,
-   "st_up": true,
-   "st_week_end": "2026-12-18",
-   "atr14_%": 3.71,
-   "risk_%": -20.1,
+   "exit_px": 10931.1,
+   "exit_type": "Initial hard stop (-17% until weekly ST)",
+   "stop_src": "fallback_17",
+   "st_level": null,
+   "st_up": null,
+   "st_week_end": null,
+   "atr14_%": null,
+   "risk_%": -17.0,
    "pivot": null,
    "tight_status": "",
    "results_badge": "",

@@ -1,35 +1,12 @@
 {
- "from_as_of": "2026-12-21",
+ "from_as_of": "2026-12-22",
  "to_as_of": "2026-12-22",
- "generated_ist": "2026-12-23 03:03 IST",
- "has_changes": true,
- "added": [
-  {
-   "sym": "AEROFLEX",
-   "weight_%": 8.4,
-   "rp_weight_%": 7.7,
-   "close": 504.65,
-   "exit_px": 401.38,
-   "score": 0.4
-  }
- ],
- "removed": [
-  {
-   "sym": "RPEL",
-   "old_weight_%": 6.8,
-   "old_close": 1846.6,
-   "old_role": "KEEP"
-  }
- ],
+ "generated_ist": "2026-12-23 03:24 IST",
+ "has_changes": false,
+ "added": [],
+ "removed": [],
  "role_changes": [],
- "stop_changes": [
-  {
-   "sym": "LUMAXTECH",
-   "from": 1838.51,
-   "to": 2339.66,
-   "type": "Tight-base stop (FORMING) \u00b7 pivot \u20b92,527.52"
-  }
- ],
+ "stop_changes": [],
  "weight_changes": [],
  "high_alerts": [
   {
