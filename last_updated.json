@@ -1,25 +1,33 @@
 {
- "updated_utc": "2026-12-23T09:05:04+00:00",
- "updated_ist": "2026-12-23 14:35 IST",
- "as_of": "2026-12-22",
+ "updated_utc": "2026-12-23T21:23:14+00:00",
+ "updated_ist": "2026-12-24 02:53 IST",
+ "as_of": "2026-12-23",
  "upstream_repo": "pareshnayak2001-bit/nse-engine",
  "ideal_count": 12,
- "eligible_count": 65,
+ "eligible_count": 72,
  "health_status": "WARN",
  "stale": false,
- "added": [],
- "removed": [],
+ "added": [
+  "RPEL",
+  "LAURUSLABS",
+  "ACE"
+ ],
+ "removed": [
+  "SAILIFE",
+  "AEROFLEX",
+  "COFORGE"
+ ],
  "action_high_count": 9,
  "stop_coverage": {
   "top": {
-   "weekly_st": 9,
-   "tight_base": 3,
+   "weekly_st": 10,
+   "tight_base": 2,
    "atr14": 0,
    "fallback_17": 0
   },
   "pool": {
-   "weekly_st": 28,
-   "tight_base": 7,
+   "weekly_st": 30,
+   "tight_base": 5,
    "atr14": 0,
    "fallback_17": 0
   }
@@ -36,6 +44,7 @@
  "changed_files": [
   "ideal_portfolio.json",
   "ideal_diff.json",
+  "ideal_history.json",
   "analytics.json",
   "analytics.html"
  ]
