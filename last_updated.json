@@ -1,25 +1,25 @@
 {
- "updated_utc": "2026-12-24T09:19:25+00:00",
- "updated_ist": "2026-12-24 14:49 IST",
- "as_of": "2026-12-23",
+ "updated_utc": "2026-12-24T21:20:54+00:00",
+ "updated_ist": "2026-12-25 02:50 IST",
+ "as_of": "2026-12-24",
  "upstream_repo": "pareshnayak2001-bit/nse-engine",
  "ideal_count": 12,
- "eligible_count": 72,
+ "eligible_count": 69,
  "health_status": "WARN",
  "stale": false,
  "added": [],
  "removed": [],
- "action_high_count": 9,
+ "action_high_count": 7,
  "stop_coverage": {
   "top": {
-   "weekly_st": 10,
-   "tight_base": 2,
+   "weekly_st": 12,
+   "tight_base": 0,
    "atr14": 0,
    "fallback_17": 0
   },
   "pool": {
-   "weekly_st": 30,
-   "tight_base": 5,
+   "weekly_st": 35,
+   "tight_base": 0,
    "atr14": 0,
    "fallback_17": 0
   }
@@ -36,6 +36,7 @@
  "changed_files": [
   "ideal_portfolio.json",
   "ideal_diff.json",
+  "ideal_history.json",
   "analytics.json",
   "analytics.html"
  ]

@@ -1,12 +1,31 @@
 {
  "from_as_of": "2026-12-23",
- "to_as_of": "2026-12-23",
- "generated_ist": "2026-12-24 14:49 IST",
- "has_changes": false,
+ "to_as_of": "2026-12-24",
+ "generated_ist": "2026-12-25 02:50 IST",
+ "has_changes": true,
  "added": [],
  "removed": [],
- "role_changes": [],
- "stop_changes": [],
+ "role_changes": [
+  {
+   "sym": "SANSERA",
+   "from": "KEEP",
+   "to": "UPGRADE"
+  }
+ ],
+ "stop_changes": [
+  {
+   "sym": "MCX",
+   "from": 3927.87,
+   "to": 3282.33,
+   "type": "Weekly SuperTrend(10,3) \u00b7 wk 2026-12-18"
+  },
+  {
+   "sym": "IGIL",
+   "from": 449.35,
+   "to": 368.86,
+   "type": "Weekly SuperTrend(10,3) \u00b7 wk 2026-12-18"
+  }
+ ],
  "weight_changes": [],
  "high_alerts": [
   {
@@ -26,13 +45,6 @@
   {
    "severity": "HIGH",
    "kind": "RED_FLAG",
-   "sym": "GREAVESCOT",
-   "title": "Holding warning (GREAVESCOT)",
-   "detail": "LT-ASM I \u00b7 Weak Q-score 48 \u00b7 EPS YoY -24.2%"
-  },
-  {
-   "severity": "HIGH",
-   "kind": "RED_FLAG",
    "sym": "RUBICON",
    "title": "Holding warning (RUBICON)",
    "detail": "LT-ASM I \u00b7 Promoter -8.51%"
@@ -42,7 +54,7 @@
    "kind": "RED_FLAG",
    "sym": "SBC",
    "title": "Holding warning (SBC)",
-   "detail": "Held in 3 books (overlap risk) \u00b7 Negative CFO/NP -3.11x \u00b7 High D/E 3.03"
+   "detail": "Negative CFO/NP -3.11x \u00b7 High D/E 3.03"
   },
   {
    "severity": "HIGH",
@@ -64,19 +76,12 @@
    "sym": "SSWL",
    "title": "Holding warning (SSWL)",
    "detail": "LT-ASM I"
-  },
-  {
-   "severity": "HIGH",
-   "kind": "RED_FLAG",
-   "sym": "TFCILTD",
-   "title": "Holding warning (TFCILTD)",
-   "detail": "LT-ASM I \u00b7 Weak Q-score 33 \u00b7 EPS YoY -3.1%"
   }
  ],
  "staleness": {
   "stale": false,
-  "as_of": "2026-12-23",
-  "expected": "2026-12-23",
+  "as_of": "2026-12-24",
+  "expected": "2026-12-24",
   "lag_days": 0,
   "warning": null
  }
