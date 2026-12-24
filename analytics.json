@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24 21:20:54",
+ "generated": "2026-12-24 21:57:55",
  "risk_free_rate_%": 6.5,
  "final_blend": {
   "start": "2026-12-16",
@@ -77,8 +77,8 @@
    "id": "mid",
    "name": "Calm Trend Momentum - MID caps (size rank 101-250)",
    "final": false,
-   "holdings_count": 0,
-   "cash_rs": 0.0,
+   "holdings_count": 20,
+   "cash_rs": 2661.0,
    "gold_units": 0.0,
    "exposure": 1.0,
    "pending": false,
@@ -117,11 +117,13 @@
     "beat_days_mom30_%": 42.9
    },
    "trades": {
-    "total_orders": 0,
-    "buys": 0,
-    "sells": 0,
-    "closed_round_trips": 0,
-    "est_cost_rs": 0.0
+    "total_orders": 41,
+    "buys": 21,
+    "sells": 1,
+    "closed_round_trips": 1,
+    "win_rate_%": 100.0,
+    "profit_factor": null,
+    "est_cost_rs": 6059.0
    }
   },
   {
@@ -133,21 +135,56 @@
    "gold_units": 0.0,
    "exposure": 1.0,
    "pending": false,
-   "metrics": {},
+   "metrics": {
+    "start": "2026-11-25",
+    "end": "2026-12-24",
+    "trading_days": 22,
+    "latest_value_rs": 1066454.0,
+    "total_return_%": 6.65,
+    "cagr_%": 124.99,
+    "ann_vol_%": 15.63,
+    "sharpe": 4.84,
+    "sortino": 3.86,
+    "calmar": 35.65,
+    "max_drawdown_%": -3.51,
+    "current_drawdown_%": -1.99,
+    "max_dd_duration_days": 4,
+    "positive_days_%": 71.4,
+    "best_day_%": 1.6,
+    "worst_day_%": -2.86,
+    "nifty500_return_%": -0.35,
+    "excess_vs_nifty500_%": 7.0,
+    "beta_nifty500": 0.36,
+    "tracking_error_nifty500_%": 16.84,
+    "info_ratio_nifty500": 5.09,
+    "up_capture_nifty500_%": 105.9,
+    "down_capture_nifty500_%": -7.9,
+    "beat_days_nifty500_%": 71.4,
+    "mom30_return_%": 1.58,
+    "excess_vs_mom30_%": 5.07,
+    "beta_mom30": 0.4,
+    "tracking_error_mom30_%": 16.5,
+    "info_ratio_mom30": 3.79,
+    "up_capture_mom30_%": 116.3,
+    "down_capture_mom30_%": 28.6,
+    "beat_days_mom30_%": 71.4
+   },
    "trades": {
-    "total_orders": 0,
-    "buys": 0,
-    "sells": 0,
-    "closed_round_trips": 0,
-    "est_cost_rs": 0.0
+    "total_orders": 42,
+    "buys": 22,
+    "sells": 2,
+    "closed_round_trips": 2,
+    "win_rate_%": 100.0,
+    "profit_factor": null,
+    "est_cost_rs": 6098.0
    }
   },
   {
    "id": "q10",
    "name": "Quality 10 - Calm Trend MID + SMALL (size rank 101-500), 60% momentum + 40% quality rank, top 10",
    "final": false,
-   "holdings_count": 0,
-   "cash_rs": 0.0,
+   "holdings_count": 10,
+   "cash_rs": 2947.0,
    "gold_units": 0.0,
    "exposure": 1.0,
    "pending": false,
@@ -204,7 +241,40 @@
    "gold_units": 0.0,
    "exposure": 1.0,
    "pending": false,
-   "metrics": {},
+   "metrics": {
+    "start": "2026-12-14",
+    "end": "2026-12-24",
+    "trading_days": 9,
+    "latest_value_rs": 992300.0,
+    "total_return_%": -0.77,
+    "cagr_%": null,
+    "ann_vol_%": 18.87,
+    "sharpe": -1.05,
+    "sortino": -1.07,
+    "calmar": null,
+    "max_drawdown_%": -3.47,
+    "current_drawdown_%": -3.47,
+    "max_dd_duration_days": 4,
+    "positive_days_%": 50.0,
+    "best_day_%": 2.04,
+    "worst_day_%": -1.83,
+    "nifty500_return_%": -2.31,
+    "excess_vs_nifty500_%": 1.54,
+    "beta_nifty500": 0.22,
+    "tracking_error_nifty500_%": 19.97,
+    "info_ratio_nifty500": 3.0,
+    "up_capture_nifty500_%": 83.2,
+    "down_capture_nifty500_%": 36.1,
+    "beat_days_nifty500_%": 75.0,
+    "mom30_return_%": -0.78,
+    "excess_vs_mom30_%": 0.01,
+    "beta_mom30": 0.75,
+    "tracking_error_mom30_%": 17.67,
+    "info_ratio_mom30": 0.62,
+    "up_capture_mom30_%": 71.2,
+    "down_capture_mom30_%": 65.9,
+    "beat_days_mom30_%": 62.5
+   },
    "trades": {
     "total_orders": 30,
     "buys": 30,
@@ -219,8 +289,8 @@
    "id": "mid10",
    "name": "MID 10 - Calm Trend MID caps (size rank 101-250), top 10, weekly SuperTrend exit",
    "final": true,
-   "holdings_count": 0,
-   "cash_rs": 0.0,
+   "holdings_count": 10,
+   "cash_rs": 9.0,
    "gold_units": 0.0,
    "exposure": 1.0,
    "pending": false,
@@ -272,8 +342,8 @@
    "id": "mid10b",
    "name": "MID 10 B - second half of MID 10 (same rule, rebalanced on trading day 11)",
    "final": true,
-   "holdings_count": 0,
-   "cash_rs": 0.0,
+   "holdings_count": 10,
+   "cash_rs": 9.0,
    "gold_units": 0.0,
    "exposure": 1.0,
    "pending": false,
@@ -536,82 +606,202 @@
  ],
  "overlap": {
   "portfolios": [
+   "mid10",
+   "mid10b",
    "growth10"
   ],
-  "unique_stocks": 10,
-  "overlapping": [],
-  "hhi": 0.1002,
-  "effective_n": 10.0,
+  "unique_stocks": 17,
+  "overlapping": [
+   {
+    "symbol": "SBC",
+    "books": [
+     "mid10",
+     "mid10b",
+     "growth10"
+    ],
+    "effective_weight_%": 10.28
+   },
+   {
+    "symbol": "ACUTAAS",
+    "books": [
+     "mid10",
+     "mid10b",
+     "growth10"
+    ],
+    "effective_weight_%": 10.06
+   },
+   {
+    "symbol": "SAILIFE",
+    "books": [
+     "mid10",
+     "mid10b"
+    ],
+    "effective_weight_%": 7.15
+   },
+   {
+    "symbol": "GREAVESCOT",
+    "books": [
+     "mid10",
+     "mid10b"
+    ],
+    "effective_weight_%": 6.79
+   },
+   {
+    "symbol": "DIACABS",
+    "books": [
+     "mid10b",
+     "growth10"
+    ],
+    "effective_weight_%": 6.75
+   },
+   {
+    "symbol": "BOSCHLTD",
+    "books": [
+     "mid10",
+     "mid10b"
+    ],
+    "effective_weight_%": 6.62
+   },
+   {
+    "symbol": "SANSERA",
+    "books": [
+     "mid10",
+     "mid10b"
+    ],
+    "effective_weight_%": 6.59
+   },
+   {
+    "symbol": "SONACOMS",
+    "books": [
+     "mid10",
+     "mid10b"
+    ],
+    "effective_weight_%": 6.56
+   },
+   {
+    "symbol": "SHADOWFAX",
+    "books": [
+     "mid10",
+     "mid10b"
+    ],
+    "effective_weight_%": 6.55
+   },
+   {
+    "symbol": "CPPLUS",
+    "books": [
+     "mid10",
+     "growth10"
+    ],
+    "effective_weight_%": 6.55
+   },
+   {
+    "symbol": "TFCILTD",
+    "books": [
+     "mid10",
+     "mid10b"
+    ],
+    "effective_weight_%": 6.33
+   }
+  ],
+  "hhi": 0.0671,
+  "effective_n": 14.9,
   "top_weights": [
    {
     "symbol": "SBC",
     "books": [
+     "mid10",
+     "mid10b",
      "growth10"
     ],
-    "effective_weight_%": 10.54
+    "effective_weight_%": 10.28
+   },
+   {
+    "symbol": "ACUTAAS",
+    "books": [
+     "mid10",
+     "mid10b",
+     "growth10"
+    ],
+    "effective_weight_%": 10.06
+   },
+   {
+    "symbol": "SAILIFE",
+    "books": [
+     "mid10",
+     "mid10b"
+    ],
+    "effective_weight_%": 7.15
+   },
+   {
+    "symbol": "GREAVESCOT",
+    "books": [
+     "mid10",
+     "mid10b"
+    ],
+    "effective_weight_%": 6.79
+   },
+   {
+    "symbol": "DIACABS",
+    "books": [
+     "mid10b",
+     "growth10"
+    ],
+    "effective_weight_%": 6.75
+   },
+   {
+    "symbol": "BOSCHLTD",
+    "books": [
+     "mid10",
+     "mid10b"
+    ],
+    "effective_weight_%": 6.62
+   },
+   {
+    "symbol": "SANSERA",
+    "books": [
+     "mid10",
+     "mid10b"
+    ],
+    "effective_weight_%": 6.59
+   },
+   {
+    "symbol": "SONACOMS",
+    "books": [
+     "mid10",
+     "mid10b"
+    ],
+    "effective_weight_%": 6.56
+   },
+   {
+    "symbol": "SHADOWFAX",
+    "books": [
+     "mid10",
+     "mid10b"
+    ],
+    "effective_weight_%": 6.55
+   },
+   {
+    "symbol": "CPPLUS",
+    "books": [
+     "mid10",
+     "growth10"
+    ],
+    "effective_weight_%": 6.55
+   },
+   {
+    "symbol": "TFCILTD",
+    "books": [
+     "mid10",
+     "mid10b"
+    ],
+    "effective_weight_%": 6.33
    },
    {
     "symbol": "SSWL",
     "books": [
      "growth10"
     ],
-    "effective_weight_%": 10.47
-   },
-   {
-    "symbol": "DIACABS",
-    "books": [
-     "growth10"
-    ],
-    "effective_weight_%": 10.46
-   },
-   {
-    "symbol": "RUBICON",
-    "books": [
-     "growth10"
-    ],
-    "effective_weight_%": 10.34
-   },
-   {
-    "symbol": "SHILPAMED",
-    "books": [
-     "growth10"
-    ],
-    "effective_weight_%": 10.31
-   },
-   {
-    "symbol": "CPPLUS",
-    "books": [
-     "growth10"
-    ],
-    "effective_weight_%": 9.96
-   },
-   {
-    "symbol": "ACUTAAS",
-    "books": [
-     "growth10"
-    ],
-    "effective_weight_%": 9.73
-   },
-   {
-    "symbol": "SAMBHV",
-    "books": [
-     "growth10"
-    ],
-    "effective_weight_%": 9.49
-   },
-   {
-    "symbol": "RPEL",
-    "books": [
-     "growth10"
-    ],
-    "effective_weight_%": 9.4
-   },
-   {
-    "symbol": "SKYGOLD",
-    "books": [
-     "growth10"
-    ],
-    "effective_weight_%": 9.3
+    "effective_weight_%": 3.49
    }
   ]
  },
@@ -619,7 +809,9 @@
   "ids": [
    "main",
    "mid",
+   "midsmall",
    "q10",
+   "q30",
    "mid10",
    "mid10b",
    "growth10",
@@ -631,7 +823,9 @@
    [
     1.0,
     0.64,
+    0.93,
     0.79,
+    0.52,
     0.24,
     0.17,
     0.78,
@@ -642,7 +836,9 @@
    [
     0.64,
     1.0,
+    0.52,
     0.31,
+    0.94,
     0.87,
     0.88,
     0.16,
@@ -651,9 +847,24 @@
     0.05
    ],
    [
+    0.93,
+    0.52,
+    1.0,
+    0.9,
+    0.46,
+    0.17,
+    0.04,
+    0.87,
+    0.96,
+    0.95,
+    0.89
+   ],
+   [
     0.79,
     0.31,
+    0.9,
     1.0,
+    0.26,
     -0.02,
     -0.22,
     0.92,
@@ -662,9 +873,24 @@
     0.92
    ],
    [
+    0.52,
+    0.94,
+    0.46,
+    0.26,
+    1.0,
+    0.88,
+    0.89,
+    0.11,
+    0.25,
+    0.48,
+    0.0
+   ],
+   [
     0.24,
     0.87,
+    0.17,
     -0.02,
+    0.88,
     1.0,
     1.0,
     -0.17,
@@ -675,7 +901,9 @@
    [
     0.17,
     0.88,
+    0.04,
     -0.22,
+    0.89,
     1.0,
     1.0,
     -0.35,
@@ -686,7 +914,9 @@
    [
     0.78,
     0.16,
+    0.87,
     0.92,
+    0.11,
     -0.17,
     -0.35,
     1.0,
@@ -697,7 +927,9 @@
    [
     0.87,
     0.33,
+    0.96,
     0.93,
+    0.25,
     -0.07,
     -0.19,
     0.92,
@@ -708,7 +940,9 @@
    [
     0.9,
     0.44,
+    0.95,
     0.97,
+    0.48,
     0.04,
     0.03,
     0.9,
@@ -719,7 +953,9 @@
    [
     0.87,
     0.05,
+    0.89,
     0.92,
+    0.0,
     -0.47,
     -0.45,
     0.87,
@@ -730,6 +966,86 @@
   ]
  },
  "tax_countdown": [
+  {
+   "portfolio": "mid10",
+   "symbol": "ACUTAAS",
+   "bought": "2026-12-02",
+   "days_held": 22,
+   "days_to_ltcg": 343,
+   "tax_status": "STCG (20%)"
+  },
+  {
+   "portfolio": "mid10",
+   "symbol": "BOSCHLTD",
+   "bought": "2026-12-02",
+   "days_held": 22,
+   "days_to_ltcg": 343,
+   "tax_status": "STCG (20%)"
+  },
+  {
+   "portfolio": "mid10",
+   "symbol": "CPPLUS",
+   "bought": "2026-12-02",
+   "days_held": 22,
+   "days_to_ltcg": 343,
+   "tax_status": "STCG (20%)"
+  },
+  {
+   "portfolio": "mid10",
+   "symbol": "GREAVESCOT",
+   "bought": "2026-12-02",
+   "days_held": 22,
+   "days_to_ltcg": 343,
+   "tax_status": "STCG (20%)"
+  },
+  {
+   "portfolio": "mid10",
+   "symbol": "SAILIFE",
+   "bought": "2026-12-02",
+   "days_held": 22,
+   "days_to_ltcg": 343,
+   "tax_status": "STCG (20%)"
+  },
+  {
+   "portfolio": "mid10",
+   "symbol": "SANSERA",
+   "bought": "2026-12-02",
+   "days_held": 22,
+   "days_to_ltcg": 343,
+   "tax_status": "STCG (20%)"
+  },
+  {
+   "portfolio": "mid10",
+   "symbol": "SBC",
+   "bought": "2026-12-02",
+   "days_held": 22,
+   "days_to_ltcg": 343,
+   "tax_status": "STCG (20%)"
+  },
+  {
+   "portfolio": "mid10",
+   "symbol": "SHADOWFAX",
+   "bought": "2026-12-02",
+   "days_held": 22,
+   "days_to_ltcg": 343,
+   "tax_status": "STCG (20%)"
+  },
+  {
+   "portfolio": "mid10",
+   "symbol": "SONACOMS",
+   "bought": "2026-12-02",
+   "days_held": 22,
+   "days_to_ltcg": 343,
+   "tax_status": "STCG (20%)"
+  },
+  {
+   "portfolio": "mid10",
+   "symbol": "TFCILTD",
+   "bought": "2026-12-02",
+   "days_held": 22,
+   "days_to_ltcg": 343,
+   "tax_status": "STCG (20%)"
+  },
   {
    "portfolio": "growth10",
    "symbol": "ACUTAAS",
@@ -808,6 +1124,86 @@
    "bought": "2026-12-07",
    "days_held": 17,
    "days_to_ltcg": 348,
+   "tax_status": "STCG (20%)"
+  },
+  {
+   "portfolio": "mid10b",
+   "symbol": "ACUTAAS",
+   "bought": "2026-12-16",
+   "days_held": 8,
+   "days_to_ltcg": 357,
+   "tax_status": "STCG (20%)"
+  },
+  {
+   "portfolio": "mid10b",
+   "symbol": "BOSCHLTD",
+   "bought": "2026-12-16",
+   "days_held": 8,
+   "days_to_ltcg": 357,
+   "tax_status": "STCG (20%)"
+  },
+  {
+   "portfolio": "mid10b",
+   "symbol": "DIACABS",
+   "bought": "2026-12-16",
+   "days_held": 8,
+   "days_to_ltcg": 357,
+   "tax_status": "STCG (20%)"
+  },
+  {
+   "portfolio": "mid10b",
+   "symbol": "GREAVESCOT",
+   "bought": "2026-12-16",
+   "days_held": 8,
+   "days_to_ltcg": 357,
+   "tax_status": "STCG (20%)"
+  },
+  {
+   "portfolio": "mid10b",
+   "symbol": "SAILIFE",
+   "bought": "2026-12-16",
+   "days_held": 8,
+   "days_to_ltcg": 357,
+   "tax_status": "STCG (20%)"
+  },
+  {
+   "portfolio": "mid10b",
+   "symbol": "SANSERA",
+   "bought": "2026-12-16",
+   "days_held": 8,
+   "days_to_ltcg": 357,
+   "tax_status": "STCG (20%)"
+  },
+  {
+   "portfolio": "mid10b",
+   "symbol": "SBC",
+   "bought": "2026-12-16",
+   "days_held": 8,
+   "days_to_ltcg": 357,
+   "tax_status": "STCG (20%)"
+  },
+  {
+   "portfolio": "mid10b",
+   "symbol": "SHADOWFAX",
+   "bought": "2026-12-16",
+   "days_held": 8,
+   "days_to_ltcg": 357,
+   "tax_status": "STCG (20%)"
+  },
+  {
+   "portfolio": "mid10b",
+   "symbol": "SONACOMS",
+   "bought": "2026-12-16",
+   "days_held": 8,
+   "days_to_ltcg": 357,
+   "tax_status": "STCG (20%)"
+  },
+  {
+   "portfolio": "mid10b",
+   "symbol": "TFCILTD",
+   "bought": "2026-12-16",
+   "days_held": 8,
+   "days_to_ltcg": 357,
    "tax_status": "STCG (20%)"
   }
  ],
@@ -1062,6 +1458,96 @@
     98.09
    ]
   ],
+  "midsmall": [
+   [
+    "2026-11-25",
+    99.7
+   ],
+   [
+    "2026-11-26",
+    100.12
+   ],
+   [
+    "2026-11-27",
+    101.68
+   ],
+   [
+    "2026-11-30",
+    102.4
+   ],
+   [
+    "2026-12-01",
+    103.66
+   ],
+   [
+    "2026-12-02",
+    103.79
+   ],
+   [
+    "2026-12-03",
+    103.32
+   ],
+   [
+    "2026-12-04",
+    103.6
+   ],
+   [
+    "2026-12-07",
+    104.67
+   ],
+   [
+    "2026-12-08",
+    105.03
+   ],
+   [
+    "2026-12-09",
+    105.75
+   ],
+   [
+    "2026-12-10",
+    105.58
+   ],
+   [
+    "2026-12-11",
+    105.33
+   ],
+   [
+    "2026-12-14",
+    105.56
+   ],
+   [
+    "2026-12-15",
+    106.99
+   ],
+   [
+    "2026-12-16",
+    106.87
+   ],
+   [
+    "2026-12-17",
+    108.59
+   ],
+   [
+    "2026-12-18",
+    108.81
+   ],
+   [
+    "2026-12-21",
+    108.09
+   ],
+   [
+    "2026-12-22",
+    105.0
+   ],
+   [
+    "2026-12-23",
+    106.41
+   ],
+   [
+    "2026-12-24",
+    106.65
+   ]
+  ],
   "q10": [
    [
     "2026-11-26",
@@ -1146,6 +1632,44 @@
    [
     "2026-12-24",
     108.58
+   ]
+  ],
+  "q30": [
+   [
+    "2026-12-14",
+    99.7
+   ],
+   [
+    "2026-12-15",
+    100.09
+   ],
+   [
+    "2026-12-16",
+    100.22
+   ],
+   [
+    "2026-12-17",
+    102.26
+   ],
+   [
+    "2026-12-18",
+    102.8
+   ],
+   [
+    "2026-12-21",
+    102.55
+   ],
+   [
+    "2026-12-22",
+    101.14
+   ],
+   [
+    "2026-12-23",
+    99.29
+   ],
+   [
+    "2026-12-24",
+    99.23
    ]
   ],
   "mid10": [
@@ -1460,35 +1984,15 @@
   ]
  },
  "health": {
-  "generated": "2026-12-24T21:20:54+00:00",
+  "generated": "2026-12-24T21:57:55+00:00",
   "status": "WARN",
   "errors": 0,
-  "warnings": 6,
+  "warnings": 2,
   "findings": [
    {
     "level": "OK",
     "area": "config",
     "message": "config.yaml valid (11 portfolios)"
-   },
-   {
-    "level": "WARN",
-    "area": "holdings:mid",
-    "message": "missing holdings_mid.json"
-   },
-   {
-    "level": "WARN",
-    "area": "holdings:q10",
-    "message": "missing holdings_q10.json"
-   },
-   {
-    "level": "WARN",
-    "area": "holdings:mid10",
-    "message": "missing holdings_mid10.json"
-   },
-   {
-    "level": "WARN",
-    "area": "holdings:mid10b",
-    "message": "missing holdings_mid10b.json"
    },
    {
     "level": "WARN",
