@@ -1,76 +1,13 @@
 {
- "from_as_of": "2026-12-22",
+ "from_as_of": "2026-12-23",
  "to_as_of": "2026-12-23",
- "generated_ist": "2026-12-24 02:53 IST",
- "has_changes": true,
- "added": [
-  {
-   "sym": "RPEL",
-   "weight_%": 6.8,
-   "rp_weight_%": 7.6,
-   "close": 1999.6,
-   "exit_px": 1540.56,
-   "score": 0.67
-  },
-  {
-   "sym": "LAURUSLABS",
-   "weight_%": 6.8,
-   "rp_weight_%": 7.8,
-   "close": 2881.3,
-   "exit_px": 2239.74,
-   "score": 0.48
-  },
-  {
-   "sym": "ACE",
-   "weight_%": 9.1,
-   "rp_weight_%": 8.9,
-   "close": 1327.3,
-   "exit_px": 1066.69,
-   "score": 0.41
-  }
- ],
- "removed": [
-  {
-   "sym": "SAILIFE",
-   "old_weight_%": 6.7,
-   "old_close": 2118.1,
-   "old_role": "KEEP"
-  },
-  {
-   "sym": "AEROFLEX",
-   "old_weight_%": 8.4,
-   "old_close": 504.65,
-   "old_role": "UPGRADE"
-  },
-  {
-   "sym": "COFORGE",
-   "old_weight_%": 8.4,
-   "old_close": 2309.7,
-   "old_role": "UPGRADE"
-  }
- ],
+ "generated_ist": "2026-12-24 14:49 IST",
+ "has_changes": false,
+ "added": [],
+ "removed": [],
  "role_changes": [],
- "stop_changes": [
-  {
-   "sym": "IGIL",
-   "from": 442.66,
-   "to": 449.35,
-   "type": "Tight-base stop (FORMING) \u00b7 pivot \u20b9480.98"
-  },
-  {
-   "sym": "LUMAXTECH",
-   "from": 2339.66,
-   "to": 1838.51,
-   "type": "Weekly SuperTrend(10,3) \u00b7 wk 2026-12-18"
-  }
- ],
- "weight_changes": [
-  {
-   "sym": "MCX",
-   "from": 8.1,
-   "to": 8.7
-  }
- ],
+ "stop_changes": [],
+ "weight_changes": [],
  "high_alerts": [
   {
    "severity": "HIGH",
