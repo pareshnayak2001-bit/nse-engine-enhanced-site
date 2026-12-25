@@ -1,6 +1,6 @@
 {
- "updated_utc": "2026-12-24T21:57:55+00:00",
- "updated_ist": "2026-12-25 03:27 IST",
+ "updated_utc": "2026-12-25T09:29:10+00:00",
+ "updated_ist": "2026-12-25 14:59 IST",
  "as_of": "2026-12-24",
  "upstream_repo": "pareshnayak2001-bit/nse-engine",
  "ideal_count": 12,
@@ -18,10 +18,10 @@
    "fallback_17": 0
   },
   "pool": {
-   "weekly_st": 26,
+   "weekly_st": 27,
    "tight_base": 8,
    "atr14": 0,
-   "fallback_17": 1
+   "fallback_17": 0
   }
  },
  "forensic_filtered": {
