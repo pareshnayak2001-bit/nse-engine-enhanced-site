@@ -1,12 +1,19 @@
 {
  "from_as_of": "2026-12-24",
  "to_as_of": "2026-12-24",
- "generated_ist": "2026-12-25 14:59 IST",
- "has_changes": false,
+ "generated_ist": "2026-12-26 02:52 IST",
+ "has_changes": true,
  "added": [],
  "removed": [],
  "role_changes": [],
- "stop_changes": [],
+ "stop_changes": [
+  {
+   "sym": "ACE",
+   "from": 1066.69,
+   "to": 1098.26,
+   "type": "Initial hard stop (-17% until weekly ST)"
+  }
+ ],
  "weight_changes": [],
  "high_alerts": [
   {
@@ -76,8 +83,8 @@
  "staleness": {
   "stale": false,
   "as_of": "2026-12-24",
-  "expected": "2026-12-24",
-  "lag_days": 0,
+  "expected": "2026-12-25",
+  "lag_days": 1,
   "warning": null
  }
 }
