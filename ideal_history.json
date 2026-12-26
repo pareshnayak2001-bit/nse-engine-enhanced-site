@@ -140,5 +140,26 @@
   "removed": [],
   "breadth_200_%": 55.0,
   "signal": "\ud83d\udfe1 CAUTION"
+ },
+ {
+  "as_of": "2026-12-24",
+  "symbols": [
+   "MCX",
+   "NAVINFLUOR",
+   "ACUTAAS",
+   "RPEL",
+   "BSE",
+   "IGIL",
+   "LUMAXTECH",
+   "SAMBHV",
+   "HONASA",
+   "LAURUSLABS",
+   "SANSERA",
+   "ACE"
+  ],
+  "added": [],
+  "removed": [],
+  "breadth_200_%": 55.0,
+  "signal": "\ud83d\udfe1 CAUTION"
  }
 ]

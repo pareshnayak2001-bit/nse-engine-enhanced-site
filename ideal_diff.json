@@ -1,17 +1,29 @@
 {
  "from_as_of": "2026-12-24",
  "to_as_of": "2026-12-24",
- "generated_ist": "2026-12-26 03:26 IST",
+ "generated_ist": "2026-12-26 14:32 IST",
  "has_changes": true,
  "added": [],
  "removed": [],
  "role_changes": [],
  "stop_changes": [
   {
-   "sym": "ACE",
-   "from": 1098.26,
-   "to": 1066.69,
+   "sym": "MCX",
+   "from": 3927.87,
+   "to": 3282.33,
    "type": "Weekly SuperTrend(10,3) \u00b7 wk 2026-12-18"
+  },
+  {
+   "sym": "IGIL",
+   "from": 454.59,
+   "to": 368.86,
+   "type": "Weekly SuperTrend(10,3) \u00b7 wk 2026-12-18"
+  },
+  {
+   "sym": "ACE",
+   "from": 1066.69,
+   "to": 1098.26,
+   "type": "Initial hard stop (-17% until weekly ST)"
   }
  ],
  "weight_changes": [],
@@ -49,7 +61,7 @@
    "kind": "RED_FLAG",
    "sym": "SBC",
    "title": "Holding warning (SBC)",
-   "detail": "Held in 3 books (overlap risk) \u00b7 Negative CFO/NP -3.11x \u00b7 High D/E 3.03"
+   "detail": "Negative CFO/NP -3.11x \u00b7 High D/E 3.03"
   },
   {
    "severity": "HIGH",
