@@ -1,29 +1,51 @@
 {
  "from_as_of": "2026-12-24",
- "to_as_of": "2026-12-24",
- "generated_ist": "2026-12-26 14:32 IST",
+ "to_as_of": "2026-12-28",
+ "generated_ist": "2026-12-29 06:09 IST",
  "has_changes": true,
- "added": [],
- "removed": [],
+ "added": [
+  {
+   "sym": "SAILIFE",
+   "weight_%": 6.8,
+   "rp_weight_%": 6.7,
+   "close": 2218.0,
+   "exit_px": 1666.67,
+   "score": 0.52
+  }
+ ],
+ "removed": [
+  {
+   "sym": "LAURUSLABS",
+   "old_weight_%": 6.8,
+   "old_close": 2916.0,
+   "old_role": "UPGRADE"
+  }
+ ],
  "role_changes": [],
  "stop_changes": [
   {
    "sym": "MCX",
-   "from": 3927.87,
-   "to": 3282.33,
-   "type": "Weekly SuperTrend(10,3) \u00b7 wk 2026-12-18"
+   "from": 3282.33,
+   "to": 3816.18,
+   "type": "Tight-base stop (FORMING) \u00b7 pivot \u20b94,156.35"
+  },
+  {
+   "sym": "RPEL",
+   "from": 1540.56,
+   "to": 1718.38,
+   "type": "Tight-base stop (FORMING) \u00b7 pivot \u20b92,077.07"
   },
   {
    "sym": "IGIL",
-   "from": 454.59,
-   "to": 368.86,
-   "type": "Weekly SuperTrend(10,3) \u00b7 wk 2026-12-18"
+   "from": 368.86,
+   "to": 454.69,
+   "type": "Tight-base stop (FORMING) \u00b7 pivot \u20b9480.98"
   },
   {
    "sym": "ACE",
-   "from": 1066.69,
-   "to": 1098.26,
-   "type": "Initial hard stop (-17% until weekly ST)"
+   "from": 1098.26,
+   "to": 1066.68,
+   "type": "Weekly SuperTrend(10,3) \u00b7 wk 2026-12-18"
   }
  ],
  "weight_changes": [],
@@ -61,7 +83,7 @@
    "kind": "RED_FLAG",
    "sym": "SBC",
    "title": "Holding warning (SBC)",
-   "detail": "Negative CFO/NP -3.11x \u00b7 High D/E 3.03"
+   "detail": "Held in 3 books (overlap risk) \u00b7 Negative CFO/NP -3.11x \u00b7 High D/E 3.03"
   },
   {
    "severity": "HIGH",
@@ -94,9 +116,9 @@
  ],
  "staleness": {
   "stale": false,
-  "as_of": "2026-12-24",
-  "expected": "2026-12-25",
-  "lag_days": 1,
+  "as_of": "2026-12-28",
+  "expected": "2026-12-28",
+  "lag_days": 0,
   "warning": null
  }
 }
