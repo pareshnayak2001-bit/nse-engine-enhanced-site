@@ -1,18 +1,14 @@
 {
- "updated_utc": "2026-12-29T00:39:47+00:00",
- "updated_ist": "2026-12-29 06:09 IST",
+ "updated_utc": "2026-12-29T01:02:40+00:00",
+ "updated_ist": "2026-12-29 06:32 IST",
  "as_of": "2026-12-28",
  "upstream_repo": "pareshnayak2001-bit/nse-engine",
  "ideal_count": 12,
  "eligible_count": 70,
  "health_status": "ERROR",
  "stale": false,
- "added": [
-  "SAILIFE"
- ],
- "removed": [
-  "LAURUSLABS"
- ],
+ "added": [],
+ "removed": [],
  "action_high_count": 9,
  "stop_coverage": {
   "top": {
@@ -39,9 +35,6 @@
  },
  "changed_files": [
   "ideal_portfolio.json",
-  "ideal_diff.json",
-  "ideal_history.json",
-  "analytics.json",
-  "analytics.html"
+  "ideal_diff.json"
  ]
 }
