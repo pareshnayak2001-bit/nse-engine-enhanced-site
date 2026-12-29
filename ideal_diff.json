@@ -1,12 +1,43 @@
 {
  "from_as_of": "2026-12-28",
  "to_as_of": "2026-12-28",
- "generated_ist": "2026-12-29 06:32 IST",
- "has_changes": false,
+ "generated_ist": "2026-12-29 15:29 IST",
+ "has_changes": true,
  "added": [],
  "removed": [],
  "role_changes": [],
- "stop_changes": [],
+ "stop_changes": [
+  {
+   "sym": "ACUTAAS",
+   "from": 3343.5,
+   "to": 3413.33,
+   "type": "Weekly SuperTrend(10,3) \u00b7 wk 2026-12-24"
+  },
+  {
+   "sym": "BSE",
+   "from": 3304.14,
+   "to": 3520.55,
+   "type": "Weekly SuperTrend(10,3) \u00b7 wk 2026-12-24"
+  },
+  {
+   "sym": "SAMBHV",
+   "from": 141.75,
+   "to": 144.37,
+   "type": "Weekly SuperTrend(10,3) \u00b7 wk 2026-12-24"
+  },
+  {
+   "sym": "HONASA",
+   "from": 424.2,
+   "to": 435.1,
+   "type": "Weekly SuperTrend(10,3) \u00b7 wk 2026-12-24"
+  },
+  {
+   "sym": "SAILIFE",
+   "from": 1666.67,
+   "to": 1704.2,
+   "type": "Weekly SuperTrend(10,3) \u00b7 wk 2026-12-24"
+  }
+ ],
  "weight_changes": [],
  "high_alerts": [
   {
