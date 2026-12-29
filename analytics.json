@@ -1,23 +1,23 @@
 {
- "generated": "2026-12-29 00:39:47",
+ "generated": "2026-12-29 22:15:45",
  "risk_free_rate_%": 6.5,
  "final_blend": {
   "start": "2026-12-16",
-  "end": "2026-12-28",
+  "end": "2026-12-29",
   "trading_days": 9,
-  "latest_value_rs": 963490.0,
-  "total_return_%": -3.65,
+  "latest_value_rs": 1024643.0,
+  "total_return_%": 2.46,
   "cagr_%": null,
-  "ann_vol_%": 25.85,
-  "sharpe": -7.66,
-  "sortino": -7.19,
+  "ann_vol_%": 29.38,
+  "sharpe": -0.14,
+  "sortino": -0.22,
   "calmar": null,
-  "max_drawdown_%": -7.48,
-  "current_drawdown_%": -7.48,
+  "max_drawdown_%": -3.55,
+  "current_drawdown_%": -1.61,
   "max_dd_duration_days": 7,
-  "positive_days_%": 12.5,
-  "best_day_%": 1.59,
-  "worst_day_%": -3.69
+  "positive_days_%": 25.0,
+  "best_day_%": 3.66,
+  "worst_day_%": -2.44
  },
  "portfolios": [
   {
@@ -31,36 +31,36 @@
    "pending": false,
    "metrics": {
     "start": "2026-11-25",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "trading_days": 24,
-    "latest_value_rs": 1049224.0,
-    "total_return_%": 4.92,
-    "cagr_%": 70.16,
-    "ann_vol_%": 14.9,
-    "sharpe": 3.39,
-    "sortino": 3.06,
-    "calmar": 23.46,
-    "max_drawdown_%": -2.99,
-    "current_drawdown_%": -2.88,
+    "latest_value_rs": 1039577.0,
+    "total_return_%": 3.96,
+    "cagr_%": 51.77,
+    "ann_vol_%": 15.36,
+    "sharpe": 2.63,
+    "sortino": 2.33,
+    "calmar": 13.73,
+    "max_drawdown_%": -3.77,
+    "current_drawdown_%": -3.77,
     "max_dd_duration_days": 6,
     "positive_days_%": 65.2,
     "best_day_%": 1.85,
     "worst_day_%": -2.17,
-    "nifty500_return_%": -0.05,
-    "excess_vs_nifty500_%": 4.97,
-    "beta_nifty500": 0.46,
-    "tracking_error_nifty500_%": 15.21,
-    "info_ratio_nifty500": 3.75,
+    "nifty500_return_%": -0.38,
+    "excess_vs_nifty500_%": 4.34,
+    "beta_nifty500": 0.49,
+    "tracking_error_nifty500_%": 15.44,
+    "info_ratio_nifty500": 3.27,
     "up_capture_nifty500_%": 83.4,
-    "down_capture_nifty500_%": 7.6,
+    "down_capture_nifty500_%": 21.8,
     "beat_days_nifty500_%": 60.9,
-    "mom30_return_%": 1.35,
-    "excess_vs_mom30_%": 3.57,
-    "beta_mom30": 0.66,
-    "tracking_error_mom30_%": 13.39,
-    "info_ratio_mom30": 3.12,
+    "mom30_return_%": 1.22,
+    "excess_vs_mom30_%": 2.74,
+    "beta_mom30": 0.68,
+    "tracking_error_mom30_%": 13.75,
+    "info_ratio_mom30": 2.4,
     "up_capture_mom30_%": 123.4,
-    "down_capture_mom30_%": 72.0,
+    "down_capture_mom30_%": 86.8,
     "beat_days_mom30_%": 60.9
    },
    "trades": {
@@ -84,46 +84,46 @@
    "pending": false,
    "metrics": {
     "start": "2026-11-25",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "trading_days": 24,
-    "latest_value_rs": 977241.0,
-    "total_return_%": -2.28,
-    "cagr_%": -22.53,
-    "ann_vol_%": 17.98,
-    "sharpe": -1.49,
-    "sortino": -1.48,
-    "calmar": -3.01,
-    "max_drawdown_%": -7.47,
-    "current_drawdown_%": -7.47,
+    "latest_value_rs": 1026228.0,
+    "total_return_%": 2.62,
+    "cagr_%": 32.03,
+    "ann_vol_%": 19.31,
+    "sharpe": 1.4,
+    "sortino": 1.76,
+    "calmar": 7.74,
+    "max_drawdown_%": -4.14,
+    "current_drawdown_%": -2.84,
     "max_dd_duration_days": 13,
-    "positive_days_%": 43.5,
-    "best_day_%": 2.1,
-    "worst_day_%": -2.63,
-    "nifty500_return_%": -0.05,
-    "excess_vs_nifty500_%": -2.23,
-    "beta_nifty500": 0.71,
-    "tracking_error_nifty500_%": 16.44,
-    "info_ratio_nifty500": -1.24,
-    "up_capture_nifty500_%": 38.3,
-    "down_capture_nifty500_%": 79.2,
-    "beat_days_nifty500_%": 47.8,
-    "mom30_return_%": 1.35,
-    "excess_vs_mom30_%": -3.63,
-    "beta_mom30": 0.91,
-    "tracking_error_mom30_%": 14.65,
-    "info_ratio_mom30": -2.44,
-    "up_capture_mom30_%": 55.0,
-    "down_capture_mom30_%": 113.7,
-    "beat_days_mom30_%": 39.1
+    "positive_days_%": 47.8,
+    "best_day_%": 3.21,
+    "worst_day_%": -2.03,
+    "nifty500_return_%": -0.38,
+    "excess_vs_nifty500_%": 3.0,
+    "beta_nifty500": 0.95,
+    "tracking_error_nifty500_%": 16.05,
+    "info_ratio_nifty500": 2.31,
+    "up_capture_nifty500_%": 132.1,
+    "down_capture_nifty500_%": 86.1,
+    "beat_days_nifty500_%": 52.2,
+    "mom30_return_%": 1.22,
+    "excess_vs_mom30_%": 1.4,
+    "beta_mom30": 0.99,
+    "tracking_error_mom30_%": 15.58,
+    "info_ratio_mom30": 1.25,
+    "up_capture_mom30_%": 139.9,
+    "down_capture_mom30_%": 127.5,
+    "beat_days_mom30_%": 47.8
    },
    "trades": {
-    "total_orders": 41,
+    "total_orders": 42,
     "buys": 21,
     "sells": 1,
     "closed_round_trips": 1,
     "win_rate_%": 100.0,
     "profit_factor": null,
-    "est_cost_rs": 6059.0
+    "est_cost_rs": 6245.0
    }
   },
   {
@@ -137,36 +137,36 @@
    "pending": false,
    "metrics": {
     "start": "2026-11-25",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "trading_days": 24,
-    "latest_value_rs": 1056405.0,
-    "total_return_%": 5.64,
-    "cagr_%": 83.54,
-    "ann_vol_%": 15.5,
-    "sharpe": 3.75,
-    "sortino": 3.26,
-    "calmar": 23.83,
-    "max_drawdown_%": -3.51,
-    "current_drawdown_%": -2.91,
+    "latest_value_rs": 1044320.0,
+    "total_return_%": 4.43,
+    "cagr_%": 59.31,
+    "ann_vol_%": 16.17,
+    "sharpe": 2.82,
+    "sortino": 2.4,
+    "calmar": 14.74,
+    "max_drawdown_%": -4.02,
+    "current_drawdown_%": -4.02,
     "max_dd_duration_days": 6,
     "positive_days_%": 65.2,
     "best_day_%": 1.6,
     "worst_day_%": -2.86,
-    "nifty500_return_%": -0.05,
-    "excess_vs_nifty500_%": 5.69,
-    "beta_nifty500": 0.32,
-    "tracking_error_nifty500_%": 16.92,
-    "info_ratio_nifty500": 3.82,
+    "nifty500_return_%": -0.38,
+    "excess_vs_nifty500_%": 4.81,
+    "beta_nifty500": 0.36,
+    "tracking_error_nifty500_%": 17.27,
+    "info_ratio_nifty500": 3.22,
     "up_capture_nifty500_%": 84.8,
-    "down_capture_nifty500_%": -7.9,
+    "down_capture_nifty500_%": 10.6,
     "beat_days_nifty500_%": 65.2,
-    "mom30_return_%": 1.35,
-    "excess_vs_mom30_%": 4.29,
-    "beta_mom30": 0.43,
-    "tracking_error_mom30_%": 16.06,
-    "info_ratio_mom30": 3.07,
+    "mom30_return_%": 1.22,
+    "excess_vs_mom30_%": 3.21,
+    "beta_mom30": 0.45,
+    "tracking_error_mom30_%": 16.55,
+    "info_ratio_mom30": 2.31,
     "up_capture_mom30_%": 116.3,
-    "down_capture_mom30_%": 44.6,
+    "down_capture_mom30_%": 64.0,
     "beat_days_mom30_%": 65.2
    },
    "trades": {
@@ -190,37 +190,37 @@
    "pending": false,
    "metrics": {
     "start": "2026-11-26",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "trading_days": 23,
-    "latest_value_rs": 1079961.0,
-    "total_return_%": 8.0,
-    "cagr_%": 140.71,
-    "ann_vol_%": 13.78,
-    "sharpe": 6.25,
-    "sortino": 7.45,
-    "calmar": 65.15,
+    "latest_value_rs": 1087314.0,
+    "total_return_%": 8.73,
+    "cagr_%": 152.54,
+    "ann_vol_%": 13.76,
+    "sharpe": 6.83,
+    "sortino": 7.6,
+    "calmar": 70.63,
     "max_drawdown_%": -2.16,
-    "current_drawdown_%": -0.91,
+    "current_drawdown_%": -0.24,
     "max_dd_duration_days": 6,
-    "positive_days_%": 63.6,
+    "positive_days_%": 68.2,
     "best_day_%": 1.96,
     "worst_day_%": -1.7,
-    "nifty500_return_%": -1.45,
-    "excess_vs_nifty500_%": 9.45,
-    "beta_nifty500": 0.15,
-    "tracking_error_nifty500_%": 16.3,
-    "info_ratio_nifty500": 6.68,
+    "nifty500_return_%": -1.78,
+    "excess_vs_nifty500_%": 10.51,
+    "beta_nifty500": 0.14,
+    "tracking_error_nifty500_%": 16.34,
+    "info_ratio_nifty500": 7.37,
     "up_capture_nifty500_%": 114.7,
-    "down_capture_nifty500_%": -34.2,
-    "beat_days_nifty500_%": 68.2,
-    "mom30_return_%": 0.25,
-    "excess_vs_mom30_%": 7.75,
-    "beta_mom30": 0.2,
-    "tracking_error_mom30_%": 16.28,
-    "info_ratio_mom30": 5.48,
+    "down_capture_nifty500_%": -43.2,
+    "beat_days_nifty500_%": 72.7,
+    "mom30_return_%": 0.11,
+    "excess_vs_mom30_%": 8.62,
+    "beta_mom30": 0.19,
+    "tracking_error_mom30_%": 16.3,
+    "info_ratio_mom30": 6.05,
     "up_capture_mom30_%": 125.8,
-    "down_capture_mom30_%": -1.0,
-    "beat_days_mom30_%": 68.2
+    "down_capture_mom30_%": -13.2,
+    "beat_days_mom30_%": 72.7
    },
    "trades": {
     "total_orders": 20,
@@ -243,46 +243,46 @@
    "pending": false,
    "metrics": {
     "start": "2026-12-14",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "trading_days": 11,
-    "latest_value_rs": 977996.0,
-    "total_return_%": -2.2,
+    "latest_value_rs": 1005023.0,
+    "total_return_%": 0.5,
     "cagr_%": null,
-    "ann_vol_%": 18.05,
-    "sharpe": -2.96,
-    "sortino": -2.99,
+    "ann_vol_%": 18.4,
+    "sharpe": 0.83,
+    "sortino": 0.97,
     "calmar": null,
-    "max_drawdown_%": -4.86,
-    "current_drawdown_%": -4.86,
-    "max_dd_duration_days": 6,
-    "positive_days_%": 40.0,
+    "max_drawdown_%": -2.3,
+    "current_drawdown_%": -2.3,
+    "max_dd_duration_days": 3,
+    "positive_days_%": 50.0,
     "best_day_%": 2.04,
-    "worst_day_%": -1.83,
-    "nifty500_return_%": -2.01,
-    "excess_vs_nifty500_%": -0.19,
-    "beta_nifty500": -0.09,
-    "tracking_error_nifty500_%": 20.21,
-    "info_ratio_nifty500": 0.19,
-    "up_capture_nifty500_%": -59.6,
-    "down_capture_nifty500_%": 36.1,
-    "beat_days_nifty500_%": 60.0,
-    "mom30_return_%": -1.01,
-    "excess_vs_mom30_%": -1.19,
-    "beta_mom30": 0.82,
-    "tracking_error_mom30_%": 16.8,
-    "info_ratio_mom30": -1.29,
-    "up_capture_mom30_%": 71.2,
-    "down_capture_mom30_%": 115.7,
+    "worst_day_%": -1.54,
+    "nifty500_return_%": -2.34,
+    "excess_vs_nifty500_%": 2.84,
+    "beta_nifty500": 0.86,
+    "tracking_error_nifty500_%": 17.0,
+    "info_ratio_nifty500": 4.77,
+    "up_capture_nifty500_%": 229.8,
+    "down_capture_nifty500_%": 52.8,
+    "beat_days_nifty500_%": 80.0,
+    "mom30_return_%": -1.14,
+    "excess_vs_mom30_%": 1.64,
+    "beta_mom30": 1.26,
+    "tracking_error_mom30_%": 15.29,
+    "info_ratio_mom30": 3.29,
+    "up_capture_mom30_%": 294.6,
+    "down_capture_mom30_%": 140.0,
     "beat_days_mom30_%": 50.0
    },
    "trades": {
-    "total_orders": 30,
+    "total_orders": 31,
     "buys": 30,
     "sells": 0,
     "closed_round_trips": 0,
     "win_rate_%": null,
     "profit_factor": null,
-    "est_cost_rs": 2991.0
+    "est_cost_rs": 3104.0
    }
   },
   {
@@ -296,46 +296,46 @@
    "pending": false,
    "metrics": {
     "start": "2026-12-02",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "trading_days": 19,
-    "latest_value_rs": 950773.0,
-    "total_return_%": -4.92,
+    "latest_value_rs": 1047192.0,
+    "total_return_%": 4.72,
     "cagr_%": null,
-    "ann_vol_%": 31.75,
-    "sharpe": -2.14,
-    "sortino": -1.9,
+    "ann_vol_%": 24.69,
+    "sharpe": 2.64,
+    "sortino": 4.03,
     "calmar": null,
-    "max_drawdown_%": -10.63,
-    "current_drawdown_%": -10.63,
-    "max_dd_duration_days": 7,
-    "positive_days_%": 38.9,
-    "best_day_%": 2.47,
-    "worst_day_%": -6.89,
-    "nifty500_return_%": -1.32,
-    "excess_vs_nifty500_%": -3.6,
-    "beta_nifty500": 0.54,
-    "tracking_error_nifty500_%": 31.67,
-    "info_ratio_nifty500": -1.36,
-    "up_capture_nifty500_%": -109.9,
-    "down_capture_nifty500_%": 45.4,
-    "beat_days_nifty500_%": 55.6,
-    "mom30_return_%": -1.16,
-    "excess_vs_mom30_%": -3.76,
-    "beta_mom30": 1.29,
-    "tracking_error_mom30_%": 30.26,
-    "info_ratio_mom30": -1.5,
-    "up_capture_mom30_%": 11.9,
-    "down_capture_mom30_%": 126.5,
-    "beat_days_mom30_%": 55.6
+    "max_drawdown_%": -3.36,
+    "current_drawdown_%": -2.36,
+    "max_dd_duration_days": 3,
+    "positive_days_%": 44.4,
+    "best_day_%": 4.31,
+    "worst_day_%": -2.15,
+    "nifty500_return_%": -1.65,
+    "excess_vs_nifty500_%": 6.37,
+    "beta_nifty500": 1.91,
+    "tracking_error_nifty500_%": 20.7,
+    "info_ratio_nifty500": 4.57,
+    "up_capture_nifty500_%": 286.4,
+    "down_capture_nifty500_%": 71.4,
+    "beat_days_nifty500_%": 61.1,
+    "mom30_return_%": -1.3,
+    "excess_vs_mom30_%": 6.02,
+    "beta_mom30": 2.07,
+    "tracking_error_mom30_%": 20.64,
+    "info_ratio_mom30": 4.35,
+    "up_capture_mom30_%": 391.8,
+    "down_capture_mom30_%": 162.0,
+    "beat_days_mom30_%": 61.1
    },
    "trades": {
-    "total_orders": 10,
+    "total_orders": 11,
     "buys": 10,
     "sells": 0,
     "closed_round_trips": 0,
     "win_rate_%": null,
     "profit_factor": null,
-    "est_cost_rs": 2991.0
+    "est_cost_rs": 3355.0
    }
   },
   {
@@ -349,46 +349,46 @@
    "pending": false,
    "metrics": {
     "start": "2026-12-16",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "trading_days": 9,
-    "latest_value_rs": 906053.0,
-    "total_return_%": -9.39,
+    "latest_value_rs": 994298.0,
+    "total_return_%": -0.57,
     "cagr_%": null,
-    "ann_vol_%": 41.74,
-    "sharpe": -7.14,
-    "sortino": -6.62,
+    "ann_vol_%": 31.75,
+    "sharpe": -0.34,
+    "sortino": -0.53,
     "calmar": null,
-    "max_drawdown_%": -10.77,
-    "current_drawdown_%": -10.77,
-    "max_dd_duration_days": 7,
-    "positive_days_%": 12.5,
-    "best_day_%": 1.84,
-    "worst_day_%": -6.97,
-    "nifty500_return_%": -1.1,
-    "excess_vs_nifty500_%": -8.29,
-    "beta_nifty500": -0.84,
-    "tracking_error_nifty500_%": 44.07,
-    "info_ratio_nifty500": -5.84,
-    "up_capture_nifty500_%": -490.4,
-    "down_capture_nifty500_%": 150.6,
-    "beat_days_nifty500_%": 25.0,
-    "mom30_return_%": -0.46,
-    "excess_vs_mom30_%": -8.93,
-    "beta_mom30": 0.47,
-    "tracking_error_mom30_%": 41.79,
-    "info_ratio_mom30": -6.64,
-    "up_capture_mom30_%": -373.1,
-    "down_capture_mom30_%": 209.9,
+    "max_drawdown_%": -3.5,
+    "current_drawdown_%": -2.34,
+    "max_dd_duration_days": 3,
+    "positive_days_%": 25.0,
+    "best_day_%": 3.91,
+    "worst_day_%": -2.46,
+    "nifty500_return_%": -1.44,
+    "excess_vs_nifty500_%": 0.87,
+    "beta_nifty500": 2.21,
+    "tracking_error_nifty500_%": 27.45,
+    "info_ratio_nifty500": 1.5,
+    "up_capture_nifty500_%": 393.2,
+    "down_capture_nifty500_%": 182.9,
+    "beat_days_nifty500_%": 37.5,
+    "mom30_return_%": -0.6,
+    "excess_vs_mom30_%": 0.03,
+    "beta_mom30": 1.9,
+    "tracking_error_mom30_%": 28.37,
+    "info_ratio_mom30": 0.51,
+    "up_capture_mom30_%": 390.0,
+    "down_capture_mom30_%": 282.3,
     "beat_days_mom30_%": 37.5
    },
    "trades": {
-    "total_orders": 10,
+    "total_orders": 11,
     "buys": 10,
     "sells": 0,
     "closed_round_trips": 0,
     "win_rate_%": null,
     "profit_factor": null,
-    "est_cost_rs": 2991.0
+    "est_cost_rs": 3328.0
    }
   },
   {
@@ -402,37 +402,37 @@
    "pending": false,
    "metrics": {
     "start": "2026-12-07",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "trading_days": 16,
-    "latest_value_rs": 1033643.0,
-    "total_return_%": 3.36,
+    "latest_value_rs": 1032440.0,
+    "total_return_%": 3.24,
     "cagr_%": null,
-    "ann_vol_%": 18.76,
-    "sharpe": 2.98,
-    "sortino": 2.98,
+    "ann_vol_%": 18.8,
+    "sharpe": 2.87,
+    "sortino": 2.87,
     "calmar": null,
     "max_drawdown_%": -3.78,
-    "current_drawdown_%": -1.07,
+    "current_drawdown_%": -1.18,
     "max_dd_duration_days": 7,
     "positive_days_%": 60.0,
     "best_day_%": 2.76,
     "worst_day_%": -2.73,
-    "nifty500_return_%": -2.06,
-    "excess_vs_nifty500_%": 5.42,
-    "beta_nifty500": 0.91,
-    "tracking_error_nifty500_%": 17.3,
-    "info_ratio_nifty500": 5.6,
+    "nifty500_return_%": -2.39,
+    "excess_vs_nifty500_%": 5.63,
+    "beta_nifty500": 0.93,
+    "tracking_error_nifty500_%": 17.24,
+    "info_ratio_nifty500": 5.84,
     "up_capture_nifty500_%": 187.5,
-    "down_capture_nifty500_%": 16.4,
-    "beat_days_nifty500_%": 60.0,
-    "mom30_return_%": -1.77,
-    "excess_vs_mom30_%": 5.13,
-    "beta_mom30": 1.0,
-    "tracking_error_mom30_%": 17.26,
-    "info_ratio_mom30": 5.33,
+    "down_capture_nifty500_%": 17.8,
+    "beat_days_nifty500_%": 66.7,
+    "mom30_return_%": -1.9,
+    "excess_vs_mom30_%": 5.14,
+    "beta_mom30": 1.02,
+    "tracking_error_mom30_%": 17.25,
+    "info_ratio_mom30": 5.35,
     "up_capture_mom30_%": 318.1,
-    "down_capture_mom30_%": 80.5,
-    "beat_days_mom30_%": 73.3
+    "down_capture_mom30_%": 80.8,
+    "beat_days_mom30_%": 80.0
    },
    "trades": {
     "total_orders": 10,
@@ -455,37 +455,37 @@
    "pending": false,
    "metrics": {
     "start": "2026-12-07",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "trading_days": 16,
-    "latest_value_rs": 1022570.0,
-    "total_return_%": 2.26,
+    "latest_value_rs": 1021327.0,
+    "total_return_%": 2.13,
     "cagr_%": null,
-    "ann_vol_%": 16.48,
-    "sharpe": 2.27,
-    "sortino": 2.17,
+    "ann_vol_%": 16.51,
+    "sharpe": 2.14,
+    "sortino": 2.05,
     "calmar": null,
     "max_drawdown_%": -3.33,
-    "current_drawdown_%": -0.67,
+    "current_drawdown_%": -0.79,
     "max_dd_duration_days": 7,
     "positive_days_%": 60.0,
     "best_day_%": 2.01,
     "worst_day_%": -2.77,
-    "nifty500_return_%": -2.06,
-    "excess_vs_nifty500_%": 4.32,
-    "beta_nifty500": 0.98,
-    "tracking_error_nifty500_%": 14.48,
-    "info_ratio_nifty500": 5.42,
+    "nifty500_return_%": -2.39,
+    "excess_vs_nifty500_%": 4.52,
+    "beta_nifty500": 1.0,
+    "tracking_error_nifty500_%": 14.42,
+    "info_ratio_nifty500": 5.69,
     "up_capture_nifty500_%": 221.3,
-    "down_capture_nifty500_%": 61.2,
-    "beat_days_nifty500_%": 73.3,
-    "mom30_return_%": -1.77,
+    "down_capture_nifty500_%": 59.2,
+    "beat_days_nifty500_%": 80.0,
+    "mom30_return_%": -1.9,
     "excess_vs_mom30_%": 4.03,
-    "beta_mom30": 0.89,
+    "beta_mom30": 0.9,
     "tracking_error_mom30_%": 15.17,
-    "info_ratio_mom30": 4.85,
+    "info_ratio_mom30": 4.86,
     "up_capture_mom30_%": 217.4,
-    "down_capture_mom30_%": 60.0,
-    "beat_days_mom30_%": 73.3
+    "down_capture_mom30_%": 61.1,
+    "beat_days_mom30_%": 80.0
    },
    "trades": {
     "total_orders": 21,
@@ -508,37 +508,37 @@
    "pending": false,
    "metrics": {
     "start": "2026-12-14",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "trading_days": 11,
-    "latest_value_rs": 1012369.0,
-    "total_return_%": 1.24,
+    "latest_value_rs": 1014128.0,
+    "total_return_%": 1.41,
     "cagr_%": null,
-    "ann_vol_%": 17.18,
-    "sharpe": 1.94,
-    "sortino": 2.21,
+    "ann_vol_%": 17.15,
+    "sharpe": 2.2,
+    "sortino": 2.24,
     "calmar": null,
     "max_drawdown_%": -2.53,
-    "current_drawdown_%": -1.41,
+    "current_drawdown_%": -1.24,
     "max_dd_duration_days": 6,
-    "positive_days_%": 50.0,
+    "positive_days_%": 60.0,
     "best_day_%": 2.0,
     "worst_day_%": -2.01,
-    "nifty500_return_%": -2.01,
-    "excess_vs_nifty500_%": 3.25,
-    "beta_nifty500": 0.96,
-    "tracking_error_nifty500_%": 15.18,
-    "info_ratio_nifty500": 5.98,
+    "nifty500_return_%": -2.34,
+    "excess_vs_nifty500_%": 3.75,
+    "beta_nifty500": 0.99,
+    "tracking_error_nifty500_%": 15.05,
+    "info_ratio_nifty500": 6.88,
     "up_capture_nifty500_%": 284.0,
-    "down_capture_nifty500_%": 55.9,
-    "beat_days_nifty500_%": 60.0,
-    "mom30_return_%": -1.01,
-    "excess_vs_mom30_%": 2.25,
-    "beta_mom30": 1.09,
-    "tracking_error_mom30_%": 14.6,
-    "info_ratio_mom30": 4.46,
+    "down_capture_nifty500_%": 45.7,
+    "beat_days_nifty500_%": 70.0,
+    "mom30_return_%": -1.14,
+    "excess_vs_mom30_%": 2.55,
+    "beta_mom30": 1.11,
+    "tracking_error_mom30_%": 14.53,
+    "info_ratio_mom30": 5.01,
     "up_capture_mom30_%": 260.4,
-    "down_capture_mom30_%": 98.3,
-    "beat_days_mom30_%": 70.0
+    "down_capture_mom30_%": 87.1,
+    "beat_days_mom30_%": 80.0
    },
    "trades": {
     "total_orders": 31,
@@ -561,37 +561,37 @@
    "pending": false,
    "metrics": {
     "start": "2026-12-17",
-    "end": "2026-12-28",
+    "end": "2026-12-29",
     "trading_days": 8,
-    "latest_value_rs": 945465.0,
-    "total_return_%": -5.45,
+    "latest_value_rs": 948247.0,
+    "total_return_%": -5.18,
     "cagr_%": null,
-    "ann_vol_%": 24.03,
-    "sharpe": -8.09,
-    "sortino": -6.96,
+    "ann_vol_%": 24.48,
+    "sharpe": -7.51,
+    "sortino": -5.88,
     "calmar": null,
     "max_drawdown_%": -5.8,
-    "current_drawdown_%": -5.8,
+    "current_drawdown_%": -5.52,
     "max_dd_duration_days": 6,
-    "positive_days_%": 28.6,
+    "positive_days_%": 42.9,
     "best_day_%": 1.44,
     "worst_day_%": -2.95,
-    "nifty500_return_%": -1.22,
-    "excess_vs_nifty500_%": -4.23,
-    "beta_nifty500": 1.74,
-    "tracking_error_nifty500_%": 19.32,
-    "info_ratio_nifty500": -7.46,
+    "nifty500_return_%": -1.55,
+    "excess_vs_nifty500_%": -3.63,
+    "beta_nifty500": 1.61,
+    "tracking_error_nifty500_%": 20.43,
+    "info_ratio_nifty500": -5.94,
     "up_capture_nifty500_%": 50.5,
-    "down_capture_nifty500_%": 252.9,
-    "beat_days_nifty500_%": 28.6,
-    "mom30_return_%": -1.03,
-    "excess_vs_mom30_%": -4.42,
-    "beta_mom30": 1.96,
-    "tracking_error_mom30_%": 19.7,
-    "info_ratio_mom30": -7.66,
+    "down_capture_nifty500_%": 209.2,
+    "beat_days_nifty500_%": 42.9,
+    "mom30_return_%": -1.16,
+    "excess_vs_mom30_%": -4.02,
+    "beta_mom30": 1.93,
+    "tracking_error_mom30_%": 20.39,
+    "info_ratio_mom30": -6.65,
     "up_capture_mom30_%": 250.9,
-    "down_capture_mom30_%": 392.4,
-    "beat_days_mom30_%": 14.3
+    "down_capture_mom30_%": 351.9,
+    "beat_days_mom30_%": 28.6
    },
    "trades": {
     "total_orders": 10,
@@ -619,7 +619,7 @@
      "mid10b",
      "growth10"
     ],
-    "effective_weight_%": 10.28
+    "effective_weight_%": 10.27
    },
    {
     "symbol": "ACUTAAS",
@@ -660,15 +660,7 @@
      "mid10",
      "mid10b"
     ],
-    "effective_weight_%": 6.62
-   },
-   {
-    "symbol": "SANSERA",
-    "books": [
-     "mid10",
-     "mid10b"
-    ],
-    "effective_weight_%": 6.59
+    "effective_weight_%": 6.61
    },
    {
     "symbol": "SONACOMS",
@@ -676,7 +668,15 @@
      "mid10",
      "mid10b"
     ],
-    "effective_weight_%": 6.56
+    "effective_weight_%": 6.59
+   },
+   {
+    "symbol": "SANSERA",
+    "books": [
+     "mid10",
+     "mid10b"
+    ],
+    "effective_weight_%": 6.58
    },
    {
     "symbol": "SHADOWFAX",
@@ -713,7 +713,7 @@
      "mid10b",
      "growth10"
     ],
-    "effective_weight_%": 10.28
+    "effective_weight_%": 10.27
    },
    {
     "symbol": "ACUTAAS",
@@ -754,15 +754,7 @@
      "mid10",
      "mid10b"
     ],
-    "effective_weight_%": 6.62
-   },
-   {
-    "symbol": "SANSERA",
-    "books": [
-     "mid10",
-     "mid10b"
-    ],
-    "effective_weight_%": 6.59
+    "effective_weight_%": 6.61
    },
    {
     "symbol": "SONACOMS",
@@ -770,7 +762,15 @@
      "mid10",
      "mid10b"
     ],
-    "effective_weight_%": 6.56
+    "effective_weight_%": 6.59
+   },
+   {
+    "symbol": "SANSERA",
+    "books": [
+     "mid10",
+     "mid10b"
+    ],
+    "effective_weight_%": 6.58
    },
    {
     "symbol": "SHADOWFAX",
@@ -822,144 +822,144 @@
   "matrix": [
    [
     1.0,
-    0.61,
-    0.93,
-    0.81,
-    0.59,
-    0.24,
-    0.11,
-    0.75,
-    0.77,
-    0.87,
-    0.87
-   ],
-   [
-    0.61,
-    1.0,
-    0.52,
-    0.31,
-    0.82,
-    0.87,
-    0.89,
-    0.15,
-    0.33,
-    0.41,
-    0.06
-   ],
-   [
-    0.93,
-    0.52,
-    1.0,
-    0.9,
-    0.51,
-    0.17,
-    0.01,
-    0.86,
-    0.89,
+    0.73,
     0.94,
-    0.89
-   ],
-   [
-    0.81,
-    0.31,
-    0.9,
-    1.0,
-    0.33,
-    -0.01,
-    -0.24,
-    0.9,
-    0.87,
-    0.96,
-    0.91
-   ],
-   [
-    0.59,
-    0.82,
-    0.51,
-    0.33,
-    1.0,
-    0.78,
-    0.78,
-    0.11,
-    0.18,
-    0.48,
-    0.14
-   ],
-   [
-    0.24,
-    0.87,
-    0.17,
-    -0.01,
-    0.78,
-    1.0,
-    1.0,
-    -0.17,
-    -0.07,
-    0.03,
-    -0.4
-   ],
-   [
-    0.11,
-    0.89,
-    0.01,
-    -0.24,
-    0.78,
-    1.0,
-    1.0,
-    -0.34,
-    -0.16,
-    0.01,
-    -0.39
-   ],
-   [
-    0.75,
-    0.15,
+    0.76,
     0.86,
-    0.9,
-    0.11,
-    -0.17,
-    -0.34,
-    1.0,
-    0.91,
-    0.9,
-    0.83
+    0.7,
+    0.75,
+    0.75,
+    0.77,
+    0.86,
+    0.78
    ],
    [
-    0.77,
-    0.33,
-    0.89,
-    0.87,
-    0.18,
-    -0.07,
-    -0.16,
-    0.91,
+    0.73,
     1.0,
+    0.71,
+    0.71,
+    0.81,
+    0.95,
+    0.98,
+    0.82,
+    0.83,
+    0.83,
+    0.88
+   ],
+   [
+    0.94,
+    0.71,
+    1.0,
+    0.84,
+    0.84,
+    0.73,
+    0.82,
+    0.84,
+    0.87,
     0.91,
     0.78
    ],
    [
-    0.87,
-    0.41,
+    0.76,
+    0.71,
+    0.84,
+    1.0,
+    0.88,
+    0.8,
     0.94,
-    0.96,
-    0.48,
-    0.03,
-    0.01,
+    0.88,
+    0.85,
+    0.95,
+    0.93
+   ],
+   [
+    0.86,
+    0.81,
+    0.84,
+    0.88,
+    1.0,
+    0.85,
+    0.87,
+    0.75,
+    0.69,
+    0.87,
+    0.87
+   ],
+   [
+    0.7,
+    0.95,
+    0.73,
+    0.8,
+    0.85,
+    1.0,
+    1.0,
+    0.87,
+    0.79,
+    0.83,
+    0.84
+   ],
+   [
+    0.75,
+    0.98,
+    0.82,
+    0.94,
+    0.87,
+    1.0,
+    1.0,
+    0.93,
+    0.85,
+    0.87,
+    0.85
+   ],
+   [
+    0.75,
+    0.82,
+    0.84,
+    0.88,
+    0.75,
+    0.87,
+    0.93,
+    1.0,
+    0.91,
+    0.9,
+    0.81
+   ],
+   [
+    0.77,
+    0.83,
+    0.87,
+    0.85,
+    0.69,
+    0.79,
+    0.85,
+    0.91,
+    1.0,
+    0.91,
+    0.76
+   ],
+   [
+    0.86,
+    0.83,
+    0.91,
+    0.95,
+    0.87,
+    0.83,
+    0.87,
     0.9,
     0.91,
     1.0,
     0.9
    ],
    [
-    0.87,
-    0.06,
-    0.89,
-    0.91,
-    0.14,
-    -0.4,
-    -0.39,
-    0.83,
     0.78,
+    0.88,
+    0.78,
+    0.93,
+    0.87,
+    0.84,
+    0.85,
+    0.81,
+    0.76,
     0.9,
     1.0
    ]
@@ -1298,12 +1298,12 @@
     106.31
    ],
    [
-    "2026-12-25",
-    106.31
-   ],
-   [
     "2026-12-28",
     104.92
+   ],
+   [
+    "2026-12-29",
+    103.96
    ]
   ],
   "NIFTY500": [
@@ -1376,12 +1376,12 @@
     98.38
    ],
    [
-    "2026-12-25",
-    98.38
-   ],
-   [
     "2026-12-28",
     98.68
+   ],
+   [
+    "2026-12-29",
+    98.35
    ]
   ],
   "mid": [
@@ -1467,19 +1467,19 @@
    ],
    [
     "2026-12-23",
-    98.59
+    104.49
    ],
    [
     "2026-12-24",
-    98.09
-   ],
-   [
-    "2026-12-25",
-    98.09
+    103.33
    ],
    [
     "2026-12-28",
-    97.72
+    102.72
+   ],
+   [
+    "2026-12-29",
+    102.62
    ]
   ],
   "midsmall": [
@@ -1572,12 +1572,12 @@
     106.65
    ],
    [
-    "2026-12-25",
-    106.65
-   ],
-   [
     "2026-12-28",
     105.64
+   ],
+   [
+    "2026-12-29",
+    104.43
    ]
   ],
   "q10": [
@@ -1666,12 +1666,12 @@
     108.58
    ],
    [
-    "2026-12-25",
-    108.58
-   ],
-   [
     "2026-12-28",
     108.0
+   ],
+   [
+    "2026-12-29",
+    108.73
    ]
   ],
   "q30": [
@@ -1705,19 +1705,19 @@
    ],
    [
     "2026-12-23",
-    99.29
+    102.87
    ],
    [
     "2026-12-24",
-    99.23
-   ],
-   [
-    "2026-12-25",
-    99.23
+    102.4
    ],
    [
     "2026-12-28",
-    97.8
+    100.83
+   ],
+   [
+    "2026-12-29",
+    100.5
    ]
   ],
   "mid10": [
@@ -1783,19 +1783,19 @@
    ],
    [
     "2026-12-23",
-    95.74
+    107.25
    ],
    [
     "2026-12-24",
-    95.63
-   ],
-   [
-    "2026-12-25",
-    95.63
+    105.84
    ],
    [
     "2026-12-28",
-    95.08
+    104.81
+   ],
+   [
+    "2026-12-29",
+    104.72
    ]
   ],
   "mid10b": [
@@ -1821,19 +1821,19 @@
    ],
    [
     "2026-12-23",
-    91.15
+    101.81
    ],
    [
     "2026-12-24",
-    91.06
-   ],
-   [
-    "2026-12-25",
-    91.06
+    100.52
    ],
    [
     "2026-12-28",
-    90.61
+    99.62
+   ],
+   [
+    "2026-12-29",
+    99.43
    ]
   ],
   "growth10": [
@@ -1894,12 +1894,12 @@
     103.37
    ],
    [
-    "2026-12-25",
-    103.37
-   ],
-   [
     "2026-12-28",
     103.36
+   ],
+   [
+    "2026-12-29",
+    103.24
    ]
   ],
   "growth20": [
@@ -1960,12 +1960,12 @@
     101.66
    ],
    [
-    "2026-12-25",
-    101.66
-   ],
-   [
     "2026-12-28",
     102.26
+   ],
+   [
+    "2026-12-29",
+    102.13
    ]
   ],
   "growth30": [
@@ -2006,12 +2006,12 @@
     101.42
    ],
    [
-    "2026-12-25",
-    101.42
-   ],
-   [
     "2026-12-28",
     101.24
+   ],
+   [
+    "2026-12-29",
+    101.41
    ]
   ],
   "new10": [
@@ -2040,12 +2040,12 @@
     96.06
    ],
    [
-    "2026-12-25",
-    96.06
-   ],
-   [
     "2026-12-28",
     94.55
+   ],
+   [
+    "2026-12-29",
+    94.82
    ]
   ],
   "FINAL_BLEND": [
@@ -2071,142 +2071,32 @@
    ],
    [
     "2026-12-23",
-    96.73
+    104.12
    ],
    [
     "2026-12-24",
-    96.69
-   ],
-   [
-    "2026-12-25",
-    96.69
+    103.24
    ],
    [
     "2026-12-28",
-    96.35
+    102.6
+   ],
+   [
+    "2026-12-29",
+    102.46
    ]
   ]
  },
  "health": {
-  "generated": "2026-12-29T00:39:47+00:00",
-  "status": "ERROR",
-  "errors": 22,
+  "generated": "2026-12-29T22:15:45+00:00",
+  "status": "WARN",
+  "errors": 0,
   "warnings": 1,
   "findings": [
    {
     "level": "OK",
     "area": "config",
     "message": "config.yaml valid (11 portfolios)"
-   },
-   {
-    "level": "ERROR",
-    "area": "nav:main",
-    "message": "1 duplicate date row(s) in NAV"
-   },
-   {
-    "level": "ERROR",
-    "area": "nav:main",
-    "message": "NAV dates are not sorted ascending"
-   },
-   {
-    "level": "ERROR",
-    "area": "nav:mid",
-    "message": "1 duplicate date row(s) in NAV"
-   },
-   {
-    "level": "ERROR",
-    "area": "nav:mid",
-    "message": "NAV dates are not sorted ascending"
-   },
-   {
-    "level": "ERROR",
-    "area": "nav:midsmall",
-    "message": "1 duplicate date row(s) in NAV"
-   },
-   {
-    "level": "ERROR",
-    "area": "nav:midsmall",
-    "message": "NAV dates are not sorted ascending"
-   },
-   {
-    "level": "ERROR",
-    "area": "nav:q10",
-    "message": "1 duplicate date row(s) in NAV"
-   },
-   {
-    "level": "ERROR",
-    "area": "nav:q10",
-    "message": "NAV dates are not sorted ascending"
-   },
-   {
-    "level": "ERROR",
-    "area": "nav:q30",
-    "message": "1 duplicate date row(s) in NAV"
-   },
-   {
-    "level": "ERROR",
-    "area": "nav:q30",
-    "message": "NAV dates are not sorted ascending"
-   },
-   {
-    "level": "ERROR",
-    "area": "nav:mid10",
-    "message": "1 duplicate date row(s) in NAV"
-   },
-   {
-    "level": "ERROR",
-    "area": "nav:mid10",
-    "message": "NAV dates are not sorted ascending"
-   },
-   {
-    "level": "ERROR",
-    "area": "nav:mid10b",
-    "message": "1 duplicate date row(s) in NAV"
-   },
-   {
-    "level": "ERROR",
-    "area": "nav:mid10b",
-    "message": "NAV dates are not sorted ascending"
-   },
-   {
-    "level": "ERROR",
-    "area": "nav:growth10",
-    "message": "1 duplicate date row(s) in NAV"
-   },
-   {
-    "level": "ERROR",
-    "area": "nav:growth10",
-    "message": "NAV dates are not sorted ascending"
-   },
-   {
-    "level": "ERROR",
-    "area": "nav:growth20",
-    "message": "1 duplicate date row(s) in NAV"
-   },
-   {
-    "level": "ERROR",
-    "area": "nav:growth20",
-    "message": "NAV dates are not sorted ascending"
-   },
-   {
-    "level": "ERROR",
-    "area": "nav:growth30",
-    "message": "1 duplicate date row(s) in NAV"
-   },
-   {
-    "level": "ERROR",
-    "area": "nav:growth30",
-    "message": "NAV dates are not sorted ascending"
-   },
-   {
-    "level": "ERROR",
-    "area": "nav:new10",
-    "message": "1 duplicate date row(s) in NAV"
-   },
-   {
-    "level": "ERROR",
-    "area": "nav:new10",
-    "message": "NAV dates are not sorted ascending"
    },
    {
     "level": "WARN",
