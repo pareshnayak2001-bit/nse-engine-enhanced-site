@@ -1,12 +1,41 @@
 {
  "from_as_of": "2026-12-29",
- "to_as_of": "2026-12-29",
- "generated_ist": "2026-12-30 15:22 IST",
- "has_changes": false,
- "added": [],
- "removed": [],
+ "to_as_of": "2026-12-30",
+ "generated_ist": "2026-12-31 03:43 IST",
+ "has_changes": true,
+ "added": [
+  {
+   "sym": "SOLARINDS",
+   "weight_%": 8.5,
+   "rp_weight_%": 11.0,
+   "close": 20400.0,
+   "exit_px": 19230.75,
+   "score": 0.45
+  }
+ ],
+ "removed": [
+  {
+   "sym": "ACE",
+   "old_weight_%": 9.1,
+   "old_close": 1329.1,
+   "old_role": "UPGRADE"
+  }
+ ],
  "role_changes": [],
- "stop_changes": [],
+ "stop_changes": [
+  {
+   "sym": "RPEL",
+   "from": 1718.38,
+   "to": 1798.2,
+   "type": "Tight-base stop (FORMING) \u00b7 pivot \u20b92,077.07"
+  },
+  {
+   "sym": "IGIL",
+   "from": 455.79,
+   "to": 434.17,
+   "type": "Tight-base stop (FORMING) \u00b7 pivot \u20b9480.98"
+  }
+ ],
  "weight_changes": [],
  "high_alerts": [
   {
@@ -71,12 +100,26 @@
    "sym": "TFCILTD",
    "title": "Holding warning (TFCILTD)",
    "detail": "LT-ASM I \u00b7 Weak Q-score 33 \u00b7 EPS YoY -3.1%"
+  },
+  {
+   "severity": "HIGH",
+   "kind": "STOP_HIT",
+   "sym": "SBC",
+   "title": "Held stop HIT (SBC)",
+   "detail": "In mid10, mid10b, growth10 \u00b7 Close \u20b965.19 <= weekly ST \u20b966.56"
+  },
+  {
+   "severity": "HIGH",
+   "kind": "STOP_HIT",
+   "sym": "TFCILTD",
+   "title": "Held stop HIT (TFCILTD)",
+   "detail": "In mid10, mid10b \u00b7 Close \u20b9124.87 <= weekly ST \u20b9143.05"
   }
  ],
  "staleness": {
   "stale": false,
-  "as_of": "2026-12-29",
-  "expected": "2026-12-29",
+  "as_of": "2026-12-30",
+  "expected": "2026-12-30",
   "lag_days": 0,
   "warning": null
  }
