@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-29 22:15:45",
+ "generated": "2026-12-30 09:52:26",
  "risk_free_rate_%": 6.5,
  "final_blend": {
   "start": "2026-12-16",
@@ -602,6 +602,24 @@
     "profit_factor": null,
     "est_cost_rs": 2991.0
    }
+  },
+  {
+   "id": "power8",
+   "name": "POWER 8 - mid + small caps (size rank 101-500), momentum + holders in profit, top 8, keep while top 24",
+   "final": false,
+   "holdings_count": 0,
+   "cash_rs": 0.0,
+   "gold_units": 0.0,
+   "exposure": 1.0,
+   "pending": false,
+   "metrics": {},
+   "trades": {
+    "total_orders": 0,
+    "buys": 0,
+    "sells": 0,
+    "closed_round_trips": 0,
+    "est_cost_rs": 0.0
+   }
   }
  ],
  "overlap": {
@@ -970,240 +988,240 @@
    "portfolio": "mid10",
    "symbol": "ACUTAAS",
    "bought": "2026-12-02",
-   "days_held": 27,
-   "days_to_ltcg": 338,
+   "days_held": 28,
+   "days_to_ltcg": 337,
    "tax_status": "STCG (20%)"
   },
   {
    "portfolio": "mid10",
    "symbol": "BOSCHLTD",
    "bought": "2026-12-02",
-   "days_held": 27,
-   "days_to_ltcg": 338,
+   "days_held": 28,
+   "days_to_ltcg": 337,
    "tax_status": "STCG (20%)"
   },
   {
    "portfolio": "mid10",
    "symbol": "CPPLUS",
    "bought": "2026-12-02",
-   "days_held": 27,
-   "days_to_ltcg": 338,
+   "days_held": 28,
+   "days_to_ltcg": 337,
    "tax_status": "STCG (20%)"
   },
   {
    "portfolio": "mid10",
    "symbol": "GREAVESCOT",
    "bought": "2026-12-02",
-   "days_held": 27,
-   "days_to_ltcg": 338,
+   "days_held": 28,
+   "days_to_ltcg": 337,
    "tax_status": "STCG (20%)"
   },
   {
    "portfolio": "mid10",
    "symbol": "SAILIFE",
    "bought": "2026-12-02",
-   "days_held": 27,
-   "days_to_ltcg": 338,
+   "days_held": 28,
+   "days_to_ltcg": 337,
    "tax_status": "STCG (20%)"
   },
   {
    "portfolio": "mid10",
    "symbol": "SANSERA",
    "bought": "2026-12-02",
-   "days_held": 27,
-   "days_to_ltcg": 338,
+   "days_held": 28,
+   "days_to_ltcg": 337,
    "tax_status": "STCG (20%)"
   },
   {
    "portfolio": "mid10",
    "symbol": "SBC",
    "bought": "2026-12-02",
-   "days_held": 27,
-   "days_to_ltcg": 338,
+   "days_held": 28,
+   "days_to_ltcg": 337,
    "tax_status": "STCG (20%)"
   },
   {
    "portfolio": "mid10",
    "symbol": "SHADOWFAX",
    "bought": "2026-12-02",
-   "days_held": 27,
-   "days_to_ltcg": 338,
+   "days_held": 28,
+   "days_to_ltcg": 337,
    "tax_status": "STCG (20%)"
   },
   {
    "portfolio": "mid10",
    "symbol": "SONACOMS",
    "bought": "2026-12-02",
-   "days_held": 27,
-   "days_to_ltcg": 338,
+   "days_held": 28,
+   "days_to_ltcg": 337,
    "tax_status": "STCG (20%)"
   },
   {
    "portfolio": "mid10",
    "symbol": "TFCILTD",
    "bought": "2026-12-02",
-   "days_held": 27,
-   "days_to_ltcg": 338,
+   "days_held": 28,
+   "days_to_ltcg": 337,
    "tax_status": "STCG (20%)"
   },
   {
    "portfolio": "growth10",
    "symbol": "ACUTAAS",
    "bought": "2026-12-07",
-   "days_held": 22,
-   "days_to_ltcg": 343,
+   "days_held": 23,
+   "days_to_ltcg": 342,
    "tax_status": "STCG (20%)"
   },
   {
    "portfolio": "growth10",
    "symbol": "CPPLUS",
    "bought": "2026-12-07",
-   "days_held": 22,
-   "days_to_ltcg": 343,
+   "days_held": 23,
+   "days_to_ltcg": 342,
    "tax_status": "STCG (20%)"
   },
   {
    "portfolio": "growth10",
    "symbol": "DIACABS",
    "bought": "2026-12-07",
-   "days_held": 22,
-   "days_to_ltcg": 343,
+   "days_held": 23,
+   "days_to_ltcg": 342,
    "tax_status": "STCG (20%)"
   },
   {
    "portfolio": "growth10",
    "symbol": "RPEL",
    "bought": "2026-12-07",
-   "days_held": 22,
-   "days_to_ltcg": 343,
+   "days_held": 23,
+   "days_to_ltcg": 342,
    "tax_status": "STCG (20%)"
   },
   {
    "portfolio": "growth10",
    "symbol": "RUBICON",
    "bought": "2026-12-07",
-   "days_held": 22,
-   "days_to_ltcg": 343,
+   "days_held": 23,
+   "days_to_ltcg": 342,
    "tax_status": "STCG (20%)"
   },
   {
    "portfolio": "growth10",
    "symbol": "SAMBHV",
    "bought": "2026-12-07",
-   "days_held": 22,
-   "days_to_ltcg": 343,
+   "days_held": 23,
+   "days_to_ltcg": 342,
    "tax_status": "STCG (20%)"
   },
   {
    "portfolio": "growth10",
    "symbol": "SBC",
    "bought": "2026-12-07",
-   "days_held": 22,
-   "days_to_ltcg": 343,
+   "days_held": 23,
+   "days_to_ltcg": 342,
    "tax_status": "STCG (20%)"
   },
   {
    "portfolio": "growth10",
    "symbol": "SHILPAMED",
    "bought": "2026-12-07",
-   "days_held": 22,
-   "days_to_ltcg": 343,
+   "days_held": 23,
+   "days_to_ltcg": 342,
    "tax_status": "STCG (20%)"
   },
   {
    "portfolio": "growth10",
    "symbol": "SKYGOLD",
    "bought": "2026-12-07",
-   "days_held": 22,
-   "days_to_ltcg": 343,
+   "days_held": 23,
+   "days_to_ltcg": 342,
    "tax_status": "STCG (20%)"
   },
   {
    "portfolio": "growth10",
    "symbol": "SSWL",
    "bought": "2026-12-07",
-   "days_held": 22,
-   "days_to_ltcg": 343,
+   "days_held": 23,
+   "days_to_ltcg": 342,
    "tax_status": "STCG (20%)"
   },
   {
    "portfolio": "mid10b",
    "symbol": "ACUTAAS",
    "bought": "2026-12-16",
-   "days_held": 13,
-   "days_to_ltcg": 352,
+   "days_held": 14,
+   "days_to_ltcg": 351,
    "tax_status": "STCG (20%)"
   },
   {
    "portfolio": "mid10b",
    "symbol": "BOSCHLTD",
    "bought": "2026-12-16",
-   "days_held": 13,
-   "days_to_ltcg": 352,
+   "days_held": 14,
+   "days_to_ltcg": 351,
    "tax_status": "STCG (20%)"
   },
   {
    "portfolio": "mid10b",
    "symbol": "DIACABS",
    "bought": "2026-12-16",
-   "days_held": 13,
-   "days_to_ltcg": 352,
+   "days_held": 14,
+   "days_to_ltcg": 351,
    "tax_status": "STCG (20%)"
   },
   {
    "portfolio": "mid10b",
    "symbol": "GREAVESCOT",
    "bought": "2026-12-16",
-   "days_held": 13,
-   "days_to_ltcg": 352,
+   "days_held": 14,
+   "days_to_ltcg": 351,
    "tax_status": "STCG (20%)"
   },
   {
    "portfolio": "mid10b",
    "symbol": "SAILIFE",
    "bought": "2026-12-16",
-   "days_held": 13,
-   "days_to_ltcg": 352,
+   "days_held": 14,
+   "days_to_ltcg": 351,
    "tax_status": "STCG (20%)"
   },
   {
    "portfolio": "mid10b",
    "symbol": "SANSERA",
    "bought": "2026-12-16",
-   "days_held": 13,
-   "days_to_ltcg": 352,
+   "days_held": 14,
+   "days_to_ltcg": 351,
    "tax_status": "STCG (20%)"
   },
   {
    "portfolio": "mid10b",
    "symbol": "SBC",
    "bought": "2026-12-16",
-   "days_held": 13,
-   "days_to_ltcg": 352,
+   "days_held": 14,
+   "days_to_ltcg": 351,
    "tax_status": "STCG (20%)"
   },
   {
    "portfolio": "mid10b",
    "symbol": "SHADOWFAX",
    "bought": "2026-12-16",
-   "days_held": 13,
-   "days_to_ltcg": 352,
+   "days_held": 14,
+   "days_to_ltcg": 351,
    "tax_status": "STCG (20%)"
   },
   {
    "portfolio": "mid10b",
    "symbol": "SONACOMS",
    "bought": "2026-12-16",
-   "days_held": 13,
-   "days_to_ltcg": 352,
+   "days_held": 14,
+   "days_to_ltcg": 351,
    "tax_status": "STCG (20%)"
   },
   {
    "portfolio": "mid10b",
    "symbol": "TFCILTD",
    "bought": "2026-12-16",
-   "days_held": 13,
-   "days_to_ltcg": 352,
+   "days_held": 14,
+   "days_to_ltcg": 351,
    "tax_status": "STCG (20%)"
   }
  ],
@@ -2088,15 +2106,20 @@
   ]
  },
  "health": {
-  "generated": "2026-12-29T22:15:45+00:00",
-  "status": "WARN",
-  "errors": 0,
-  "warnings": 1,
+  "generated": "2026-12-30T09:52:26+00:00",
+  "status": "ERROR",
+  "errors": 1,
+  "warnings": 2,
   "findings": [
    {
-    "level": "OK",
+    "level": "ERROR",
     "area": "config",
-    "message": "config.yaml valid (11 portfolios)"
+    "message": "[power8] invalid rank: 'holders_profit'"
+   },
+   {
+    "level": "WARN",
+    "area": "holdings:power8",
+    "message": "missing holdings_power8.json"
    },
    {
     "level": "WARN",
