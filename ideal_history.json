@@ -232,5 +232,32 @@
   ],
   "breadth_200_%": 53.0,
   "signal": "\ud83d\udfe1 CAUTION"
+ },
+ {
+  "as_of": "2026-12-31",
+  "symbols": [
+   "MCX",
+   "NAVINFLUOR",
+   "BSE",
+   "RPEL",
+   "ACUTAAS",
+   "LUMAXTECH",
+   "IGIL",
+   "SAMBHV",
+   "HONASA",
+   "SAILIFE",
+   "ACE",
+   "COFORGE"
+  ],
+  "added": [
+   "ACE",
+   "COFORGE"
+  ],
+  "removed": [
+   "SOLARINDS",
+   "SANSERA"
+  ],
+  "breadth_200_%": 53.8,
+  "signal": "\ud83d\udfe1 CAUTION"
  }
 ]

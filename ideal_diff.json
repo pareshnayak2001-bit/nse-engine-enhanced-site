@@ -1,12 +1,55 @@
 {
  "from_as_of": "2026-12-30",
- "to_as_of": "2026-12-30",
- "generated_ist": "2026-12-31 15:20 IST",
- "has_changes": false,
- "added": [],
- "removed": [],
+ "to_as_of": "2026-12-31",
+ "generated_ist": "2027-01-01 03:25 IST",
+ "has_changes": true,
+ "added": [
+  {
+   "sym": "ACE",
+   "weight_%": 9.1,
+   "rp_weight_%": 11.0,
+   "close": 1359.0,
+   "exit_px": 1289.91,
+   "score": 0.46
+  },
+  {
+   "sym": "COFORGE",
+   "weight_%": 8.4,
+   "rp_weight_%": 6.8,
+   "close": 2290.0,
+   "exit_px": 1846.01,
+   "score": 0.43
+  }
+ ],
+ "removed": [
+  {
+   "sym": "SOLARINDS",
+   "old_weight_%": 8.5,
+   "old_close": 20400.0,
+   "old_role": "UPGRADE"
+  },
+  {
+   "sym": "SANSERA",
+   "old_weight_%": 8.5,
+   "old_close": 5511.5,
+   "old_role": "KEEP"
+  }
+ ],
  "role_changes": [],
- "stop_changes": [],
+ "stop_changes": [
+  {
+   "sym": "NAVINFLUOR",
+   "from": 9705.82,
+   "to": 10890.1,
+   "type": "Tight-base stop (FORMING) \u00b7 pivot \u20b912,100.09"
+  },
+  {
+   "sym": "RPEL",
+   "from": 1798.2,
+   "to": 1917.28,
+   "type": "Tight-base stop (FORMING) \u00b7 pivot \u20b92,031.03"
+  }
+ ],
  "weight_changes": [],
  "high_alerts": [
   {
@@ -77,20 +120,20 @@
    "kind": "STOP_HIT",
    "sym": "SBC",
    "title": "Held stop HIT (SBC)",
-   "detail": "In mid10, mid10b, growth10 \u00b7 Close \u20b965.19 <= weekly ST \u20b966.56"
+   "detail": "In mid10, mid10b, growth10 \u00b7 Close \u20b958.82 <= weekly ST \u20b966.56"
   },
   {
    "severity": "HIGH",
    "kind": "STOP_HIT",
    "sym": "TFCILTD",
    "title": "Held stop HIT (TFCILTD)",
-   "detail": "In mid10, mid10b \u00b7 Close \u20b9124.87 <= weekly ST \u20b9143.05"
+   "detail": "In mid10, mid10b \u00b7 Close \u20b999.90 <= weekly ST \u20b9143.05"
   }
  ],
  "staleness": {
   "stale": false,
-  "as_of": "2026-12-30",
-  "expected": "2026-12-30",
+  "as_of": "2026-12-31",
+  "expected": "2026-12-31",
   "lag_days": 0,
   "warning": null
  }
