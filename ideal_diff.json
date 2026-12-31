@@ -1,41 +1,12 @@
 {
- "from_as_of": "2026-12-29",
+ "from_as_of": "2026-12-30",
  "to_as_of": "2026-12-30",
- "generated_ist": "2026-12-31 03:43 IST",
- "has_changes": true,
- "added": [
-  {
-   "sym": "SOLARINDS",
-   "weight_%": 8.5,
-   "rp_weight_%": 11.0,
-   "close": 20400.0,
-   "exit_px": 19230.75,
-   "score": 0.45
-  }
- ],
- "removed": [
-  {
-   "sym": "ACE",
-   "old_weight_%": 9.1,
-   "old_close": 1329.1,
-   "old_role": "UPGRADE"
-  }
- ],
+ "generated_ist": "2026-12-31 15:20 IST",
+ "has_changes": false,
+ "added": [],
+ "removed": [],
  "role_changes": [],
- "stop_changes": [
-  {
-   "sym": "RPEL",
-   "from": 1718.38,
-   "to": 1798.2,
-   "type": "Tight-base stop (FORMING) \u00b7 pivot \u20b92,077.07"
-  },
-  {
-   "sym": "IGIL",
-   "from": 455.79,
-   "to": 434.17,
-   "type": "Tight-base stop (FORMING) \u00b7 pivot \u20b9480.98"
-  }
- ],
+ "stop_changes": [],
  "weight_changes": [],
  "high_alerts": [
   {

@@ -1,18 +1,14 @@
 {
- "updated_utc": "2026-12-30T22:13:15+00:00",
- "updated_ist": "2026-12-31 03:43 IST",
+ "updated_utc": "2026-12-31T09:50:37+00:00",
+ "updated_ist": "2026-12-31 15:20 IST",
  "as_of": "2026-12-30",
  "upstream_repo": "pareshnayak2001-bit/nse-engine",
  "ideal_count": 12,
  "eligible_count": 71,
  "health_status": "ERROR",
  "stale": false,
- "added": [
-  "SOLARINDS"
- ],
- "removed": [
-  "ACE"
- ],
+ "added": [],
+ "removed": [],
  "action_high_count": 11,
  "stop_coverage": {
   "top": {
@@ -40,7 +36,6 @@
  "changed_files": [
   "ideal_portfolio.json",
   "ideal_diff.json",
-  "ideal_history.json",
   "analytics.json",
   "analytics.html"
  ]
