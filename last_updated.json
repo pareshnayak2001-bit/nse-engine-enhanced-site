@@ -1,20 +1,14 @@
 {
- "updated_utc": "2026-12-31T21:55:52+00:00",
- "updated_ist": "2027-01-01 03:25 IST",
+ "updated_utc": "2027-01-01T10:12:02+00:00",
+ "updated_ist": "2027-01-01 15:42 IST",
  "as_of": "2026-12-31",
  "upstream_repo": "pareshnayak2001-bit/nse-engine",
  "ideal_count": 12,
  "eligible_count": 71,
  "health_status": "ERROR",
  "stale": false,
- "added": [
-  "ACE",
-  "COFORGE"
- ],
- "removed": [
-  "SOLARINDS",
-  "SANSERA"
- ],
+ "added": [],
+ "removed": [],
  "action_high_count": 11,
  "stop_coverage": {
   "top": {
@@ -42,7 +36,6 @@
  "changed_files": [
   "ideal_portfolio.json",
   "ideal_diff.json",
-  "ideal_history.json",
   "analytics.json",
   "analytics.html"
  ]

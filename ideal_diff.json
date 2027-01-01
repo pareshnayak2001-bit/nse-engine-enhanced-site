@@ -1,53 +1,29 @@
 {
- "from_as_of": "2026-12-30",
+ "from_as_of": "2026-12-31",
  "to_as_of": "2026-12-31",
- "generated_ist": "2027-01-01 03:25 IST",
+ "generated_ist": "2027-01-01 15:42 IST",
  "has_changes": true,
- "added": [
-  {
-   "sym": "ACE",
-   "weight_%": 9.1,
-   "rp_weight_%": 11.0,
-   "close": 1359.0,
-   "exit_px": 1289.91,
-   "score": 0.46
-  },
-  {
-   "sym": "COFORGE",
-   "weight_%": 8.4,
-   "rp_weight_%": 6.8,
-   "close": 2290.0,
-   "exit_px": 1846.01,
-   "score": 0.43
-  }
- ],
- "removed": [
-  {
-   "sym": "SOLARINDS",
-   "old_weight_%": 8.5,
-   "old_close": 20400.0,
-   "old_role": "UPGRADE"
-  },
-  {
-   "sym": "SANSERA",
-   "old_weight_%": 8.5,
-   "old_close": 5511.5,
-   "old_role": "KEEP"
-  }
- ],
+ "added": [],
+ "removed": [],
  "role_changes": [],
  "stop_changes": [
   {
-   "sym": "NAVINFLUOR",
-   "from": 9705.82,
-   "to": 10890.1,
-   "type": "Tight-base stop (FORMING) \u00b7 pivot \u20b912,100.09"
+   "sym": "LUMAXTECH",
+   "from": 1845.45,
+   "to": 2050.62,
+   "type": "Weekly SuperTrend(10,3) \u00b7 wk 2027-01-01"
   },
   {
-   "sym": "RPEL",
-   "from": 1798.2,
-   "to": 1917.28,
-   "type": "Tight-base stop (FORMING) \u00b7 pivot \u20b92,031.03"
+   "sym": "HONASA",
+   "from": 435.1,
+   "to": 453.21,
+   "type": "Weekly SuperTrend(10,3) \u00b7 wk 2027-01-01"
+  },
+  {
+   "sym": "SAILIFE",
+   "from": 1704.2,
+   "to": 1745.82,
+   "type": "Weekly SuperTrend(10,3) \u00b7 wk 2027-01-01"
   }
  ],
  "weight_changes": [],
