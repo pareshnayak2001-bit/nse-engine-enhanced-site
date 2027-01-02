@@ -1,41 +1,29 @@
 {
- "from_as_of": "2026-12-31",
+ "from_as_of": "2027-01-01",
  "to_as_of": "2027-01-01",
- "generated_ist": "2027-01-02 03:50 IST",
+ "generated_ist": "2027-01-02 15:04 IST",
  "has_changes": true,
  "added": [],
  "removed": [],
  "role_changes": [],
  "stop_changes": [
   {
-   "sym": "BSE",
-   "from": 3520.55,
-   "to": 3962.03,
-   "type": "Tight-base stop (FORMING) \u00b7 pivot \u20b94,266.96"
-  },
-  {
    "sym": "LUMAXTECH",
-   "from": 2050.62,
-   "to": 1845.45,
-   "type": "Weekly SuperTrend(10,3) \u00b7 wk 2026-12-24"
-  },
-  {
-   "sym": "SAMBHV",
-   "from": 144.37,
-   "to": 170.25,
-   "type": "Tight-base stop (FORMING) \u00b7 pivot \u20b9188.09"
+   "from": 1845.45,
+   "to": 2050.62,
+   "type": "Weekly SuperTrend(10,3) \u00b7 wk 2027-01-01"
   },
   {
    "sym": "HONASA",
-   "from": 453.21,
-   "to": 435.1,
-   "type": "Weekly SuperTrend(10,3) \u00b7 wk 2026-12-24"
+   "from": 435.1,
+   "to": 453.21,
+   "type": "Weekly SuperTrend(10,3) \u00b7 wk 2027-01-01"
   },
   {
    "sym": "SAILIFE",
-   "from": 1745.82,
-   "to": 1704.2,
-   "type": "Weekly SuperTrend(10,3) \u00b7 wk 2026-12-24"
+   "from": 1704.2,
+   "to": 1745.82,
+   "type": "Weekly SuperTrend(10,3) \u00b7 wk 2027-01-01"
   }
  ],
  "weight_changes": [],
